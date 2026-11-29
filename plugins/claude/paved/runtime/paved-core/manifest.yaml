@@ -3,7 +3,7 @@
 apiVersion: paved/v1
 kind: Core
 name: paved-core
-version: 3.4.1
+version: 3.4.2
 supported_api_versions:
   - paved/v1
 
