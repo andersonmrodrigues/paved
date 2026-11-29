@@ -1,7 +1,7 @@
 {
   "package": "paved-core",
-  "version": "3.4.1",
-  "integrity": "sha512-pATI/bLZBqLyVNVUaJSPFiIpqb2Y7H9e99KuHeG988IWt9hII6rFY0ab7IcBhpZHTRr8TZP2UHrUN8IAg6S+Aw==",
+  "version": "3.4.2",
+  "integrity": "sha512-HdioOg4VlS1jFEFzx8KVkxDLozQonemnr0VlYCeMXv7ctWLpWxm/N/kvbV83l6UJwa2guzOk2S3KhCZHqZxDQg==",
   "runtime": "../runtime/paved-core",
   "_paved_generated": true
 }

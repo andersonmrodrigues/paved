@@ -5,6 +5,8 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+## [3.4.2] - 2026-11-29
+
 ### Changed
 
 - In an initialized repository the `SessionStart` hook no longer tells agents to route
