@@ -5,6 +5,16 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Changed
+
+- In an initialized repository the `SessionStart` hook no longer tells agents to route
+  every code change through the execute command. Like uninitialized and broken
+  repositories, it asks the user once per session, before the first code change, whether
+  to use Paved. On yes, that request and later code changes in the session go through the
+  execute command; on "not now", the agent works directly and does not ask again that
+  session. The managed `AGENTS.md` block and the Core agent instructions say the same, so
+  `paved update` refreshes the block ([ADR 0056](docs/decisions/0056-ask-once-per-session-in-initialized-repositories.md)).
+
 ## [3.4.1] - 2026-11-26
 
 ### Fixed

@@ -9,6 +9,10 @@ This repository uses Paved for agent context, rules and verification.
 - Verification profile: `.paved/verification/profile.yaml`
 - Overrides: `.paved/overrides/overrides.yaml`
 
+Ask the user once per session, before the first change request, whether to use Paved
+for it. On "not now", work directly and do not ask again that session; on yes, handle
+every change request in that session as follows.
+
 Route a change request through `paved execute "<request>" --workflow <id> --lane
 <trivial|standard|risky> --because "<evidence>" --json`: Paved picks the phases for the
 lane, so a trivial change skips planning and a risky one waits for plan approval. Choose

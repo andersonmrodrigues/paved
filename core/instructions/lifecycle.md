@@ -5,7 +5,8 @@ and the lifecycle of the **repository's Paved installation** (whether you can tr
 
 ## Default task path
 
-A change request goes through `paved execute "<request>" --workflow <id> --lane <lane>
+Once the user has agreed to use Paved for the session (asked once, before the first
+change request), a change request goes through `paved execute "<request>" --workflow <id> --lane <lane>
 --because "<evidence>"`, and the lane sets how much of the lifecycle below runs:
 
 - `trivial` skips `context` and `discovery` where the workflow allows it, and
