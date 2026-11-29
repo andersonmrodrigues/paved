@@ -1,6 +1,6 @@
 # ADR 0055: Route code changes through execute from session start
 
-- **Status:** Accepted
+- **Status:** Superseded by [0056](0056-ask-once-per-session-in-initialized-repositories.md)
 - **Date:** 2026-11-24
 
 ## Context

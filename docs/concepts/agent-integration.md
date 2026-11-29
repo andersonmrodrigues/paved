@@ -29,9 +29,11 @@ In an uninitialized repository, the plugin's `SessionStart` hook asks the agent 
 offer Paved once per session, before the first code change, and to initialize only on
 the user's yes ([ADR 0054](../decisions/0054-offer-paved-in-uninitialized-repositories.md)).
 A broken repository gets the same once-per-session offer, phrased as a repair, and both
-point to the execute command, which sets Paved up as needed. In an initialized
-repository the hook routes code changes through execute
-([ADR 0055](../decisions/0055-route-code-changes-through-execute.md)).
+point to the execute command, which sets Paved up as needed. An initialized repository
+gets the same once-per-session question: on yes, that request and later code changes in
+the session go through execute; on "not now", the agent works directly and does not ask
+again that session
+([ADR 0056](../decisions/0056-ask-once-per-session-in-initialized-repositories.md)).
 
 ## Public operations
 

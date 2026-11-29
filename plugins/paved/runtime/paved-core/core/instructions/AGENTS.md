@@ -8,6 +8,10 @@ Use `paved status` when you need to understand installation state, `paved contex
 `paved verify --changed` to run checks for the current change. Use `paved task` only
 when a task needs a durable handoff across multiple steps or sessions.
 
+Ask the user once per session, before the first change request, whether to use Paved
+for it. On "not now", work directly and do not ask again that session; on yes, handle
+every change request in that session as described here.
+
 Route a change request through `paved execute "<request>" --workflow <id> --lane
 <trivial|standard|risky> --because "<evidence>"`. The lane decides which phases run: a
 trivial change skips context, discovery and planning, a standard change skips planning,

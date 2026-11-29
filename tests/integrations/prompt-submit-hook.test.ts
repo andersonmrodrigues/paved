@@ -125,13 +125,16 @@ describe("lean lifecycle hooks", () => {
     assert.ok(text.length <= 1200);
   });
 
-  it("routes code changes through execute in an initialized repository", () => {
+  it("asks once per session before the first code change in an initialized repository", () => {
     const f = fixture();
     const result = run(f, { hook_event_name: "SessionStart", source: "startup" }, { data: { status: "healthy" } });
     const text = JSON.parse(result.stdout).hookSpecificOutput.additionalContext as string;
-    assert.match(text, /Route code changes .* through the Paved execute command/);
+    assert.match(text, /Paved: healthy\./);
+    assert.match(text, /ask the user once whether to use Paved for it/);
+    assert.match(text, /run the Paved execute command with the request; later code changes in this session go through it too/);
+    assert.match(text, /do not ask again this session/);
     assert.match(text, /Explicit user direction wins/);
-    assert.doesNotMatch(text, /Work directly/);
+    assert.doesNotMatch(text, /Route code changes/);
     assert.ok(text.length <= 1200);
   });
 
