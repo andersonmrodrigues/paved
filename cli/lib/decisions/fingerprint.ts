@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { transition, type Decision, type DecisionEvidence, type DecisionFingerprint } from "./record.ts";
+import { contentOrder, transition, type Decision, type DecisionEvidence, type DecisionFingerprint } from "./record.ts";
 
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -20,7 +20,7 @@ export function fingerprintOf(
   const inputs = [
     ...evidence.map((item) => `evidence:${item.location}@${item.sha256}`),
     ...candidates.map((id) => `candidate:${id}`),
-  ].sort((a, b) => a.localeCompare(b, "en"));
+  ].sort(contentOrder);
   return { inputs, sha256: sha(inputs.join("\n")) };
 }
 

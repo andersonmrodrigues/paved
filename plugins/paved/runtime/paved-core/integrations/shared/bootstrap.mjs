@@ -256,21 +256,39 @@ function lockedRuntime(ctx) {
   return fields;
 }
 
-// Fields absent on either side (a registry pin has no integrity until acquisition) do not differ.
-// Semantic version order; a prerelease sorts before its release.
+// SemVer 2.0.0 precedence (section 11), the same order as the Core's compareCoreVersions:
+// numeric parts first, a prerelease sorts before its release, and prerelease identifiers
+// compare one by one, numeric ones numerically and below alphanumeric ones.
 function compareVersions(a, b) {
-  const parse = (value) => { const [core, pre] = value.split('-', 2); return { parts: core.split('.').map(Number), pre }; };
+  const numeric = (x, y) => {
+    const [p, q] = [x.replace(/^0+(?=\d)/, ''), y.replace(/^0+(?=\d)/, '')];
+    return p.length !== q.length ? Math.sign(p.length - q.length) : p < q ? -1 : p > q ? 1 : 0;
+  };
+  const parse = (value) => {
+    const dash = value.indexOf('-');
+    const core = dash < 0 ? value : value.slice(0, dash);
+    return { parts: core.split('.'), pre: dash < 0 ? undefined : value.slice(dash + 1) };
+  };
   const left = parse(a);
   const right = parse(b);
   for (let index = 0; index < 3; index += 1) {
-    if (left.parts[index] !== right.parts[index]) return left.parts[index] - right.parts[index];
+    const difference = numeric(left.parts[index], right.parts[index]);
+    if (difference !== 0) return difference;
   }
   if (left.pre === right.pre) return 0;
   if (left.pre === undefined) return 1;
   if (right.pre === undefined) return -1;
-  return left.pre < right.pre ? -1 : 1;
+  const [leftIds, rightIds] = [left.pre.split('.'), right.pre.split('.')];
+  for (let index = 0; index < Math.min(leftIds.length, rightIds.length); index += 1) {
+    const [x, y] = [leftIds[index], rightIds[index]];
+    const [xNumeric, yNumeric] = [/^\d+$/.test(x), /^\d+$/.test(y)];
+    const difference = xNumeric && yNumeric ? numeric(x, y) : xNumeric ? -1 : yNumeric ? 1 : x < y ? -1 : x > y ? 1 : 0;
+    if (difference !== 0) return difference;
+  }
+  return Math.sign(leftIds.length - rightIds.length);
 }
 
+// Fields absent on either side (a registry pin has no integrity until acquisition) do not differ.
 function sameRuntime(a, b) {
   const same = (field) => !a[field] || !b[field] || a[field] === b[field];
   return a.version === b.version && same('integrity') && same('content_sha256');

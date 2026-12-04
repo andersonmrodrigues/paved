@@ -485,6 +485,15 @@ export function fingerprintWorktree(projectRoot: string): WorktreeFingerprint {
     if (end < 0 || end === start) throw new Error("Cannot parse untracked file paths.");
     const name = entries.subarray(start, end);
     const path = Buffer.concat([Buffer.from(`${projectRoot}${sep}`), name]);
+    // Git lists an untracked nested repository as one `dir/` entry and never its files, so
+    // its state is the nested repository's own revision and working tree fingerprint.
+    if (name[name.length - 1] === 0x2f) {
+      const nested = fingerprintWorktree(path.toString("utf8"));
+      digest.update("\0nested\0").update(String(name.length)).update("\0").update(name)
+        .update("\0").update(nested.revision).update("\0").update(nested.worktreeSha ?? "clean").update("\0");
+      start = end + 1;
+      continue;
+    }
     const before = lstatSync(path);
     const content = stableContent(path, before);
     digest.update("\0untracked\0").update(String(name.length)).update("\0").update(name)

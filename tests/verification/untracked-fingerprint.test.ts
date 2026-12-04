@@ -76,17 +76,19 @@ it("fingerprints untracked symlinks without following them", async () => {
   }
 });
 
-it("fails closed if Git lists an untracked nested repository", async () => {
+it("binds verification evidence to an untracked nested repository's contents", async () => {
   try {
     const project = projectFixture();
     const nested = join(project, "nested");
     mkdirSync(nested);
     execFileSync("git", ["init", "--quiet", nested]);
     writeFileSync(join(nested, "file"), "not captured by the outer repository");
-    const result = await runVerification({ projectRoot: project, coreRoot: root });
-    assert.equal(result.status, "failed");
-    assert.equal(result.evidenceFiles.length, 0);
-    assert.ok(result.diagnostics.some((item) => item.code === "PAVED_VERIFY_CHANGE_UNPROVEN"));
+    const first = await runVerification({ projectRoot: project, coreRoot: root });
+    assert.equal(first.status, "success", JSON.stringify(first.diagnostics));
+    writeFileSync(join(nested, "file"), "changed inside the nested repository");
+    const second = await runVerification({ projectRoot: project, coreRoot: root });
+    assert.equal(second.status, "success", JSON.stringify(second.diagnostics));
+    assert.notEqual(first.evidence?.change.worktree_sha256, second.evidence?.change.worktree_sha256);
   } finally {
     rmSync(sandbox, { recursive: true, force: true });
   }

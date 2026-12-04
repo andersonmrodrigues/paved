@@ -569,6 +569,9 @@ export function assessRun(run: WorkflowRunRecord, workflow: WorkflowContract): s
     }
 
     const gates = new Map((record.gates ?? []).map((g) => [g.id, g.status]));
+    // Readers take the first record of a gate (`gates.find`) and this map the last, so a
+    // repeated gate could read as approved here and rejected everywhere else.
+    if (gates.size !== (record.gates ?? []).length) problems.push(`phase ${record.phase} records a gate more than once`);
     for (const id of gates.keys()) {
       if (!(phase.gates ?? []).some((g) => g.id === id)) problems.push(`phase ${record.phase} records unknown gate ${id}`);
     }

@@ -30,9 +30,13 @@ export function parseManagedBlocks(body: string): { blocks: ManagedBlock[]; prob
     const end = END.exec(trimmed);
     if (begin) {
       if (open) problems.push(`line ${line}: block opened inside the block opened on line ${open.line}`);
-      const attributes = Object.fromEntries(
-        (begin[2] ?? "").trim().split(" ").filter(Boolean).map((pair) => pair.split("=", 2) as [string, string]),
-      );
+      // Split at the first "=" only: `split("=", 2)` would drop everything after a second "=".
+      const pairs = (begin[2] ?? "").trim().split(" ").filter(Boolean).map((pair) => {
+        const at = pair.indexOf("=");
+        return [pair.slice(0, at), pair.slice(at + 1)] as [string, string];
+      });
+      const attributes = Object.fromEntries(pairs);
+      if (Object.keys(attributes).length !== pairs.length) problems.push(`line ${line}: marker repeats an attribute`);
       open = { type: begin[1] as ManagedBlock["type"], attributes, line };
       blocks.push(open);
     } else if (end) {
