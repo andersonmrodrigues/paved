@@ -86,8 +86,15 @@ describe("runtime package artifact", () => {
       const [artifact] = JSON.parse(packed.stdout) as PackResult[];
       assert.ok(artifact);
       assert.match(artifact.integrity, /^sha512-/);
-      assert.equal(artifact.integrity, dryRunArtifact.integrity,
-        `dry-run and tarball integrity should match; files that differ: ${JSON.stringify(packedFileDifferences(dryRunArtifact, artifact))}`);
+      // npm may list a bundled dependency's CHANGELOG.md in the dry run and leave it out of the
+      // tarball (plugins/build.ts normalizes the same quirk). Any other difference is a defect,
+      // and with no difference at all the tarball must be byte-identical to the dry run.
+      const differences = packedFileDifferences(dryRunArtifact, artifact);
+      assert.deepEqual(differences.filter((difference) => !/^node_modules\/.+\/CHANGELOG\.md /i.test(difference)), [],
+        "the dry run and the tarball should hold the same files");
+      if (differences.length === 0) {
+        assert.equal(artifact.integrity, dryRunArtifact.integrity, "dry-run and tarball integrity should match");
+      }
 
       const consumerRoot = join(workspace, "consumer");
       const runtimePrefix = join(workspace, "runtime");
