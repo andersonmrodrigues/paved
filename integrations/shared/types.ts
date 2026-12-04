@@ -1,6 +1,4 @@
 export type AgentId = "codex" | "claude-code";
-export type AgentOperation = "install" | "update" | "uninstall" | "status" | "validate";
-export type AgentCommandId = "init" | "status" | "intent" | "plan" | "execute" | "preview" | "update";
 
 export interface IntegrationMetadata {
   readonly id: string;

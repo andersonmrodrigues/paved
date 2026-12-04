@@ -424,6 +424,3 @@ export function removeProjection(plan) {
 export function digest(content) {
     return createHash("sha256").update(content).digest("hex");
 }
-export function projectionPaths(plan) {
-    return plan.files.map((file) => safePath(plan.integration, file.relativePath));
-}
