@@ -29,13 +29,28 @@ export function reviewBlock(target: string, companions: readonly string[] = [], 
   return { target, preview: `paved preview start ${target} --json`, companions, ...(independent ? { independent } : {}) };
 }
 
-/** Markdown documents of the same run under .paved/documents/, other than `exclude`. */
+/**
+ * Markdown documents of the same run under .paved/documents/, other than `exclude`. A
+ * document named for a run is `<run>.md` or `<run>-<suffix>.md`. Run ids can extend one
+ * another (a second run for the same request is `<run>-2`), so a document goes to the
+ * longest run id it is named for, never to a run whose id is only a prefix of it.
+ */
 export function companionDocuments(projectRoot: string, runId: string, exclude: string): string[] {
   const root = join(projectRoot, ".paved/documents");
   if (!existsSync(root)) return [];
+  const runsRoot = join(projectRoot, ".paved/generated/runs");
+  const longer = existsSync(runsRoot)
+    ? readdirSync(runsRoot).filter((name) => name.endsWith(".yaml")).map((name) => name.slice(0, -".yaml".length))
+      .filter((id) => id.startsWith(`${runId}-`))
+    : [];
+  const namedFor = (stem: string, id: string): boolean => stem === id || stem.startsWith(`${id}-`);
+  const ours = (name: string): boolean => {
+    const stem = name.slice(0, -".md".length);
+    return namedFor(stem, runId) && !longer.some((id) => namedFor(stem, id));
+  };
   return readdirSync(root, { withFileTypes: true }).filter((kind) => kind.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))
     .flatMap((kind) => readdirSync(join(root, kind.name), { withFileTypes: true })
-      .filter((file) => file.isFile() && file.name.endsWith(".md") && (file.name === `${runId}.md` || file.name.startsWith(`${runId}-`)))
+      .filter((file) => file.isFile() && file.name.endsWith(".md") && ours(file.name))
       .map((file) => `.paved/documents/${kind.name}/${file.name}`)
       .sort())
     .filter((path) => path !== exclude);

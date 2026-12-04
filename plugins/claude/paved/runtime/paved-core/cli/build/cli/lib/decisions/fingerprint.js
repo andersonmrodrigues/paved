@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { transition } from "./record.js";
+import { contentOrder, transition } from "./record.js";
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 // Terminal states that are not re-openable: superseding them again would churn the
 // audit trail without changing anything.
@@ -14,7 +14,7 @@ export function fingerprintOf(evidence, candidates) {
     const inputs = [
         ...evidence.map((item) => `evidence:${item.location}@${item.sha256}`),
         ...candidates.map((id) => `candidate:${id}`),
-    ].sort((a, b) => a.localeCompare(b, "en"));
+    ].sort(contentOrder);
     return { inputs, sha256: sha(inputs.join("\n")) };
 }
 export function isStale(decision, current) {
