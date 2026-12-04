@@ -1,5 +1,5 @@
 import { lstatSync, realpathSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 function isMissingPath(error) {
     return error instanceof Error && "code" in error && error.code === "ENOENT";
 }
@@ -38,6 +38,8 @@ export function resolveConsumerPath(stateRoot, sourceRoot, path) {
         };
         return resolveSafePath(inside(sourceRoot) || !inside(stateRoot) ? sourceRoot : stateRoot, path);
     }
-    const normalized = path.split(sep).join("/").replace(/^(\.\/)+/, "");
+    // Route by where the path lands, not how it is spelled: ".//.paved/x" is state, and
+    // ".paved/../src/x" is source, whatever its first component says.
+    const normalized = posix.normalize(path.split(sep).join("/"));
     return resolveSafePath(normalized === ".paved" || normalized.startsWith(".paved/") ? stateRoot : sourceRoot, path);
 }
