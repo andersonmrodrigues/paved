@@ -1,5 +1,9 @@
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { loadYaml } from "./documents.js";
 export function loadSchemas(schemasDir) {
@@ -87,18 +91,139 @@ export function checkApiVersion(apiVersion, supported) {
     }
     return `apiVersion ${apiVersion} is not supported by this Core (${supported.join(", ")})`;
 }
-export function createRegistry(schemasDir, supportedApiVersions) {
-    // strictRequired is off because conditional `required` in if/then branches is idiomatic
-    // JSON Schema; every other strict check stays on.
-    const ajv = new Ajv2020({ strict: true, strictRequired: false, allErrors: true, allowUnionTypes: true });
-    const schemas = loadSchemas(schemasDir);
-    for (const schema of schemas) {
-        ajv.addSchema(schema);
+// Building a registry used to parse every schema file and meta-validate each one, which cost
+// far more than the validation it was built for; most commands also built one many times
+// (once per decision, gate or record). Now a registry is reused within the process while the
+// schema files are byte-for-byte unchanged, so an edited schema still takes effect on the next
+// call, and a registry only parses the schemas a validation reaches through `$ref`.
+const registryCache = new Map();
+// strictRequired is off because conditional `required` in if/then branches is idiomatic
+// JSON Schema; every other strict check stays on.
+export const AJV_OPTIONS = { strict: true, strictRequired: false, allErrors: true, allowUnionTypes: true };
+export function readSchemaSources(schemasDir) {
+    const hash = createHash("sha256").update(JSON.stringify(AJV_OPTIONS)).update("\0");
+    const files = new Map();
+    for (const file of readdirSync(schemasDir).filter((name) => name.endsWith(".schema.yaml")).sort()) {
+        const text = readFileSync(join(schemasDir, file), "utf8");
+        files.set(file, text);
+        hash.update(file).update("\0").update(text).update("\0");
     }
+    return { fingerprint: hash.digest("hex"), files };
+}
+export function createRegistry(schemasDir, supportedApiVersions) {
+    const key = `${resolve(schemasDir)}\0${supportedApiVersions.join("\0")}`;
+    const sources = readSchemaSources(schemasDir);
+    const cached = registryCache.get(key);
+    if (cached?.fingerprint === sources.fingerprint) {
+        return cached.registry;
+    }
+    const registry = buildRegistry(sources, [...supportedApiVersions]);
+    registryCache.set(key, { fingerprint: sources.fingerprint, registry });
+    return registry;
+}
+const CONVENTIONAL_ID = /^urn:paved:schema:([a-z0-9]+(?:-[a-z0-9]+)*):v\d+$/;
+export function parseSchema(file, text) {
+    const schema = parse(text);
+    if (schema === null || typeof schema !== "object" || typeof schema.$id !== "string") {
+        throw new Error(`${file}: schema must be a mapping with a string $id`);
+    }
+    return schema;
+}
+function externalRefs(value, into) {
+    if (Array.isArray(value)) {
+        for (const item of value)
+            externalRefs(item, into);
+    }
+    else if (value !== null && typeof value === "object") {
+        for (const [key, item] of Object.entries(value)) {
+            if (key === "$ref" && typeof item === "string" && item.startsWith("urn:"))
+                into.add(item.split("#")[0]);
+            else
+                externalRefs(item, into);
+        }
+    }
+    return into;
+}
+// The build compiles each schema into a standalone validator module next to this one (see
+// schema-precompile.ts), stamped with the fingerprint of the schemas it was compiled from. A
+// registry whose schemas have exactly that fingerprint loads the module it needs and compiles
+// nothing; any other schemas (an edited checkout, a different Core, running from source)
+// compile as before. One module per schema keeps each file small and loads only what is used.
+export const PRECOMPILED_DIR = "schema-validators";
+const precompiledModules = new Map();
+function precompiledValidator(id, fingerprint) {
+    const name = CONVENTIONAL_ID.exec(id)?.[1];
+    if (!name)
+        return undefined;
+    let module = precompiledModules.get(name);
+    if (module === undefined) {
+        module = null;
+        const file = fileURLToPath(new URL(`./${PRECOMPILED_DIR}/${name}.cjs`, import.meta.url));
+        if (existsSync(file)) {
+            try {
+                module = createRequire(import.meta.url)(file);
+            }
+            catch {
+                // An unreadable build output only costs the speedup.
+            }
+        }
+        precompiledModules.set(name, module);
+    }
+    return module?.id === id && module.fingerprint === fingerprint && typeof module.validate === "function"
+        ? module.validate
+        : undefined;
+}
+function buildRegistry(sources, supportedApiVersions) {
+    const ajv = new Ajv2020({ ...AJV_OPTIONS });
+    const added = new Set();
+    let everything;
+    const add = (schema) => {
+        if (added.has(schema.$id))
+            return;
+        ajv.addSchema(schema);
+        added.add(schema.$id);
+    };
+    const loadAll = () => {
+        if (!everything) {
+            everything = [...sources.files].map(([file, text]) => parseSchema(file, text));
+            for (const schema of everything)
+                add(schema);
+        }
+        return everything;
+    };
+    // Schema `urn:paved:schema:<name>:v<N>` lives in `<name>.schema.yaml`. Follow that convention
+    // from the requested schema through its references; anything off-convention loads every file.
+    const ensure = (id) => {
+        if (everything || added.has(id))
+            return;
+        const pending = [id];
+        while (pending.length > 0) {
+            const next = pending.pop();
+            if (added.has(next))
+                continue;
+            const file = `${CONVENTIONAL_ID.exec(next)?.[1]}.schema.yaml`;
+            const text = sources.files.get(file);
+            const schema = text === undefined ? undefined : parseSchema(file, text);
+            if (!schema || schema.$id !== next) {
+                loadAll();
+                return;
+            }
+            add(schema);
+            for (const ref of externalRefs(schema, new Set()))
+                if (!added.has(ref))
+                    pending.push(ref);
+        }
+    };
     const compiled = new Map();
     const validatorFor = (id) => {
         let fn = compiled.get(id);
         if (!fn) {
+            const prebuilt = precompiledValidator(id, sources.fingerprint);
+            if (prebuilt) {
+                compiled.set(id, prebuilt);
+                return prebuilt;
+            }
+            ensure(id);
             fn = ajv.getSchema(id);
             if (!fn) {
                 throw new Error(`Unknown schema ${id}`);
@@ -130,7 +255,7 @@ export function createRegistry(schemasDir, supportedApiVersions) {
             }
             return run(id, document);
         },
-        schemaIds: () => schemas.map((schema) => schema.$id),
+        schemaIds: () => loadAll().map((schema) => schema.$id),
     };
 }
 function formatErrors(errors) {

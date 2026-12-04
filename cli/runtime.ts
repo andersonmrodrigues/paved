@@ -1,25 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { doctorHandler } from "./commands/doctor.ts";
-import { decisionHandler } from "./commands/decision.ts";
-import { agentHandler } from "./commands/agent.ts";
-import { generateHandler } from "./commands/generate.ts";
-import { gardenerHandler } from "./commands/gardener.ts";
-import { reviewHandler } from "./commands/review.ts";
-import { initHandler } from "./commands/init.ts";
-import { statusHandler } from "./commands/status.ts";
-import { testHandler } from "./commands/test.ts";
-import { updateHandler } from "./commands/update.ts";
-import { verifyHandler } from "./commands/verify.ts";
-import { stepHandler } from "./commands/workflow.ts";
-import { previewHandler } from "./commands/preview.ts";
-import { workbenchHandler } from "./commands/workbench.ts";
-import { toolHandler } from "./commands/tool.ts";
-import { delegationHandler } from "./commands/delegation.ts";
-import { contextHandler } from "./commands/context.ts";
-import { taskHandler } from "./commands/task.ts";
-import { deliveryHandler } from "./commands/delivery.ts";
 import { createDiagnostic, createResult, type CommandResult } from "./result.ts";
 import { CliPathError, resolveCoreRoot, resolveProjectRoot } from "./paths.ts";
 import { assertAnswerIdentity, parseAnswerFlags, recordedIdentity } from "./lib/decisions/answers.ts";
@@ -846,28 +827,30 @@ function defaultHandler(invocation: CommandInvocation): CommandResult {
   });
 }
 
+// Handlers load on demand: a command pays only for the modules it runs, which keeps short
+// commands (and the agent hooks that call them) from importing every other command first.
 const DEFAULT_HANDLERS: CommandHandlers = {
-  agent: agentHandler,
-  decision: decisionHandler,
-  preview: previewHandler,
-  workbench: workbenchHandler,
-  tool: toolHandler,
-  delegation: delegationHandler,
-  context: contextHandler,
-  task: taskHandler,
-  delivery: deliveryHandler,
-  doctor: doctorHandler,
-  generate: generateHandler,
-  gardener: gardenerHandler,
-  review: reviewHandler,
-  init: initHandler,
-  status: statusHandler,
-  test: testHandler,
-  update: updateHandler,
-  verify: verifyHandler,
-  intent: stepHandler,
-  plan: stepHandler,
-  execute: stepHandler,
+  agent: async (invocation) => (await import("./commands/agent.ts")).agentHandler(invocation),
+  decision: async (invocation) => (await import("./commands/decision.ts")).decisionHandler(invocation),
+  preview: async (invocation) => (await import("./commands/preview.ts")).previewHandler(invocation),
+  workbench: async (invocation) => (await import("./commands/workbench.ts")).workbenchHandler(invocation),
+  tool: async (invocation) => (await import("./commands/tool.ts")).toolHandler(invocation),
+  delegation: async (invocation) => (await import("./commands/delegation.ts")).delegationHandler(invocation),
+  context: async (invocation) => (await import("./commands/context.ts")).contextHandler(invocation),
+  task: async (invocation) => (await import("./commands/task.ts")).taskHandler(invocation),
+  delivery: async (invocation) => (await import("./commands/delivery.ts")).deliveryHandler(invocation),
+  doctor: async (invocation) => (await import("./commands/doctor.ts")).doctorHandler(invocation),
+  generate: async (invocation) => (await import("./commands/generate.ts")).generateHandler(invocation),
+  gardener: async (invocation) => (await import("./commands/gardener.ts")).gardenerHandler(invocation),
+  review: async (invocation) => (await import("./commands/review.ts")).reviewHandler(invocation),
+  init: async (invocation) => (await import("./commands/init.ts")).initHandler(invocation),
+  status: async (invocation) => (await import("./commands/status.ts")).statusHandler(invocation),
+  test: async (invocation) => (await import("./commands/test.ts")).testHandler(invocation),
+  update: async (invocation) => (await import("./commands/update.ts")).updateHandler(invocation),
+  verify: async (invocation) => (await import("./commands/verify.ts")).verifyHandler(invocation),
+  intent: async (invocation) => (await import("./commands/workflow.ts")).stepHandler(invocation),
+  plan: async (invocation) => (await import("./commands/workflow.ts")).stepHandler(invocation),
+  execute: async (invocation) => (await import("./commands/workflow.ts")).stepHandler(invocation),
 };
 
 export async function dispatchCli(options: DispatchOptions = {}): Promise<CommandResult> {

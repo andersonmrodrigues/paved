@@ -1,9 +1,19 @@
 #!/usr/bin/env node
+import { enableCompileCache } from "node:module";
 import { fileURLToPath } from "node:url";
-import { renderHuman, renderJson } from "./output.js";
-import { createDiagnostic, createResult, exitCode } from "./result.js";
-import { dispatchCli } from "./runtime.js";
-import { withPavedCommand } from "./lib/paved-command.js";
+// Node's on-disk code cache spares each short-lived invocation (agent hooks run one per turn)
+// most of the cost of compiling the CLI's modules again. It must start before they load, so
+// everything else is imported dynamically below. Failure to cache is harmless.
+try {
+    enableCompileCache?.();
+}
+catch {
+    // Caching is an optimization only.
+}
+const { renderHuman, renderJson } = await import("./output.js");
+const { createDiagnostic, createResult, exitCode } = await import("./result.js");
+const { dispatchCli } = await import("./runtime.js");
+const { withPavedCommand } = await import("./lib/paved-command.js");
 function outputMode(argv) {
     return argv.includes("--json") ? "json" : "human";
 }
