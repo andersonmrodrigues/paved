@@ -38,7 +38,8 @@ export const AGENT_ASSIGNABLE_EFFECTS: ReadonlySet<EffectClass> = new Set<Effect
 ]);
 
 export function tierFor(effect: EffectClass, options: { planApproval?: boolean } = {}): EffectTier {
+  // Own keys only: an inherited name such as "valueOf" or "constructor" is not an effect class.
+  if (typeof effect !== "string" || !Object.hasOwn(EFFECT_TIERS, effect)) throw new Error(`Unknown effect class: ${effect}`);
   const tier = EFFECT_TIERS[effect];
-  if (tier === undefined) throw new Error(`Unknown effect class: ${effect}`);
   return { ...tier, ...(options.planApproval === true ? { channel: "human-authored" as const } : {}) };
 }
