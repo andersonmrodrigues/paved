@@ -92,12 +92,14 @@ describe("repository path containment", () => {
       for (const { parents, name } of entries) {
         const isIgnored = name.startsWith(".env") || (IGNORED_SOURCE_ENTRY_NAMES as readonly string[]).includes(name);
         const directory = join(project, ...parents);
-        mkdirSync(directory, { recursive: true });
         // Ignored names become directories holding a file, or files themselves (.env.local).
         const target = isIgnored && !name.startsWith(".env") ? join(directory, name, "data.txt") : join(directory, name);
         if (existsSync(target)) continue;
-        mkdirSync(join(target, ".."), { recursive: true });
-        try { writeFileSync(target, isIgnored ? "SECRET" : "plain"); } catch { continue; }
+        // An earlier entry may have made a file where this one needs a directory; skip it.
+        try {
+          mkdirSync(join(target, ".."), { recursive: true });
+          writeFileSync(target, isIgnored ? "SECRET" : "plain");
+        } catch { continue; }
         if (!isIgnored) kept.push(relative(project, target));
       }
       copyProjectForInitDryRun(project, copy);
