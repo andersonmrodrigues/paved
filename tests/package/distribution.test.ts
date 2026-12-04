@@ -73,7 +73,7 @@ describe("runtime package artifact", () => {
       });
       assert.equal(dryRun.error, undefined, dryRun.stderr);
       assert.equal(dryRun.status, 0, dryRun.stderr);
-      const [dryRunArtifact] = JSON.parse(dryRun.stdout) as { integrity: string }[];
+      const [dryRunArtifact] = JSON.parse(dryRun.stdout) as PackResult[];
       assert.ok(dryRunArtifact);
 
       const packed = spawnSync("npm", ["pack", "--ignore-scripts", "--pack-destination", workspace, "--json"], {
@@ -83,10 +83,11 @@ describe("runtime package artifact", () => {
       });
       assert.equal(packed.error, undefined, packed.stderr);
       assert.equal(packed.status, 0, packed.stderr);
-      const [artifact] = JSON.parse(packed.stdout) as { filename: string; integrity: string }[];
+      const [artifact] = JSON.parse(packed.stdout) as PackResult[];
       assert.ok(artifact);
       assert.match(artifact.integrity, /^sha512-/);
-      assert.equal(artifact.integrity, dryRunArtifact.integrity, "dry-run and tarball integrity should match");
+      assert.equal(artifact.integrity, dryRunArtifact.integrity,
+        `dry-run and tarball integrity should match; files that differ: ${JSON.stringify(packedFileDifferences(dryRunArtifact, artifact))}`);
 
       const consumerRoot = join(workspace, "consumer");
       const runtimePrefix = join(workspace, "runtime");
@@ -210,3 +211,14 @@ describe("runtime package artifact", () => {
     }
   });
 });
+
+type PackResult = { filename: string; integrity: string; files: { path: string; size: number; mode: number }[] };
+
+function packedFileDifferences(dryRun: PackResult, packed: PackResult): string[] {
+  const describe = (result: PackResult) => new Map(result.files.map(({ path, size, mode }) => [path, `${size}:${mode}`]));
+  const before = describe(dryRun);
+  const after = describe(packed);
+  return [...new Set([...before.keys(), ...after.keys()])]
+    .filter((path) => before.get(path) !== after.get(path))
+    .map((path) => `${path} ${before.get(path) ?? "absent"} -> ${after.get(path) ?? "absent"}`);
+}
