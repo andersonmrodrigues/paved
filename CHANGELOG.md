@@ -16,6 +16,31 @@ releases, not the development sequence used to build them.
   from about 400 ms to about 100 ms, `paved doctor --quick` (SessionStart) from about
   540 ms to about 200 ms, and `paved status` from about 1.1 s to about 250 ms.
 
+### Fixed
+
+- `paved verify` and `paved test` no longer fail with "Cannot fingerprint the working
+  tree" in a project that holds an untracked nested Git repository. The fingerprint now
+  covers such a repository by its own revision and working tree fingerprint, so edits and
+  commits inside it still change the evidence's working tree digest.
+- A failed check whose summary happened to contain "is blocked:" no longer makes an
+  evidence record read as `blocked` (waiting on others) instead of `incomplete`.
+- Decision ids and fingerprints no longer depend on the order of candidates that differ
+  only in characters the locale ignores (for example "a" and "a" followed by a zero-width
+  space). Every other id and fingerprint is unchanged.
+- Managed-block markers keep attribute values that contain `=` whole, so a value such as
+  `confidence=observed=x` is refused rather than read as `observed`, and a marker that
+  repeats an attribute is reported.
+- Runtime versions follow SemVer precedence in both the launcher and the Core:
+  `1.0.0-rc.10` is newer than `1.0.0-rc.9`, and the two no longer disagree on prerelease
+  identifiers that contain `-`.
+- A path named for a linked worktree goes to the state checkout exactly when it lands
+  under `.paved/`, however it is spelled (`.paved/../README.md` is source, `.//.paved/x` is
+  state).
+- A run's review no longer lists the documents of a later run whose id extends its own
+  (`<run>-2`).
+- A workflow run record that records the same gate of a phase twice is reported, since
+  the commands read the first record and the run assessment read the last.
+
 ## [3.4.2] - 2026-11-29
 
 ### Changed

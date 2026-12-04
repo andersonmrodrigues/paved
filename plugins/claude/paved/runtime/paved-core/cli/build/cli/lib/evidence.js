@@ -205,6 +205,9 @@ export function evaluateCompletion(record, registry, policy = {}, definitions = 
             informational.push(message);
     }
     const passedTypes = new Set(record.checks.filter(counts).flatMap(coveredTypes));
+    // Positions in `blocking` of problems only others can resolve. Tracked by position, not
+    // by wording, so a free-text summary or reason can never make a failure read as blocked.
+    const waitingOnOthers = new Set();
     const gaps = record.gaps ?? [];
     let passedRequired = 0;
     let gapRequired = 0;
@@ -223,6 +226,7 @@ export function evaluateCompletion(record, registry, policy = {}, definitions = 
             blocking.push(`required ${type} verification is a high-risk gap nobody accepted`);
         }
         else if (blocked !== undefined) {
+            waitingOnOthers.add(blocking.length);
             blocking.push(`required ${type} check "${blocked.id}" is blocked: ${blocked.reason ?? "precondition unmet"}`);
         }
         else {
@@ -250,7 +254,7 @@ export function evaluateCompletion(record, registry, policy = {}, definitions = 
     }
     // Blocked means waiting on something only others can supply: every blocking problem
     // is a required check that could not run.
-    const onlyBlockedChecks = blocking.length > 0 && blocking.every((p) => p.includes(" is blocked: "));
+    const onlyBlockedChecks = blocking.length > 0 && blocking.every((_, index) => waitingOnOthers.has(index));
     const status = blocking.length === 0 ? "complete" : onlyBlockedChecks ? "blocked" : "incomplete";
     return { status, verification, strength, blocking, warnings, informational };
 }

@@ -41,8 +41,10 @@ export function isCoreVersion(value) {
     return SEMVER.test(value);
 }
 /**
- * SemVer order with the launcher's rules: numeric parts first, then a prerelease sorts
- * before its release. Callers validate both versions with isCoreVersion first.
+ * SemVer 2.0.0 precedence (section 11), the same order as the launcher's: numeric parts
+ * first, a prerelease sorts before its release, and prerelease identifiers compare one by
+ * one, numeric ones numerically and below alphanumeric ones, a shorter prefix first.
+ * Callers validate both versions with isCoreVersion first.
  */
 export function compareCoreVersions(a, b) {
     const left = SEMVER.exec(a);
@@ -50,7 +52,7 @@ export function compareCoreVersions(a, b) {
     if (left === null || right === null)
         throw new Error(`Not a Core version: ${left === null ? a : b}.`);
     for (let index = 1; index <= 3; index += 1) {
-        const difference = Number(left[index]) - Number(right[index]);
+        const difference = compareNumeric(left[index], right[index]);
         if (difference !== 0)
             return difference;
     }
@@ -61,5 +63,19 @@ export function compareCoreVersions(a, b) {
         return 1;
     if (rightPre === undefined)
         return -1;
-    return leftPre < rightPre ? -1 : 1;
+    const [leftIds, rightIds] = [leftPre.split("."), rightPre.split(".")];
+    for (let index = 0; index < Math.min(leftIds.length, rightIds.length); index += 1) {
+        const [x, y] = [leftIds[index], rightIds[index]];
+        const [xNumeric, yNumeric] = [/^\d+$/.test(x), /^\d+$/.test(y)];
+        const difference = xNumeric && yNumeric ? compareNumeric(x, y)
+            : xNumeric ? -1 : yNumeric ? 1 : x < y ? -1 : x > y ? 1 : 0;
+        if (difference !== 0)
+            return difference;
+    }
+    return Math.sign(leftIds.length - rightIds.length);
+}
+/** Exact order of unsigned decimal strings of any length (Number() loses precision past 2^53). */
+function compareNumeric(a, b) {
+    const [x, y] = [a.replace(/^0+(?=\d)/, ""), b.replace(/^0+(?=\d)/, "")];
+    return x.length !== y.length ? Math.sign(x.length - y.length) : x < y ? -1 : x > y ? 1 : 0;
 }
