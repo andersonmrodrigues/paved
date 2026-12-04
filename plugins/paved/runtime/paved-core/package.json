@@ -42,11 +42,12 @@
   },
   "scripts": {
     "paved": "node ./cli/index.ts",
-    "build": "rm -rf cli/build && tsc -p tsconfig.build.json",
+    "build": "rm -rf cli/build && tsc -p tsconfig.build.json && node cli/lib/schema-precompile.ts schemas cli/build/cli/lib/schema-validators",
     "build:plugin": "node plugins/build.ts",
     "check:plugin": "node plugins/build.ts --check",
     "benchmark:delegation": "node cli/analyze-delegation-evaluation.mjs",
     "benchmark:harness": "node cli/analyze-harness-evaluation.mjs",
+    "benchmark:cli": "npm run build && node tests/performance/cli-latency.ts",
     "package:openai": "node plugins/package-openai.ts",
     "prepack": "npm run build",
     "pretest": "npm run build",

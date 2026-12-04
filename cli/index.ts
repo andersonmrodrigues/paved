@@ -1,9 +1,21 @@
 #!/usr/bin/env node
+import { enableCompileCache } from "node:module";
 import { fileURLToPath } from "node:url";
-import { renderHuman, renderJson } from "./output.ts";
-import { createDiagnostic, createResult, exitCode, type CommandResult } from "./result.ts";
-import { dispatchCli } from "./runtime.ts";
-import { withPavedCommand } from "./lib/paved-command.ts";
+
+// Node's on-disk code cache spares each short-lived invocation (agent hooks run one per turn)
+// most of the cost of compiling the CLI's modules again. It must start before they load, so
+// everything else is imported dynamically below. Failure to cache is harmless.
+try {
+  enableCompileCache?.();
+} catch {
+  // Caching is an optimization only.
+}
+
+const { renderHuman, renderJson } = await import("./output.ts");
+const { createDiagnostic, createResult, exitCode } = await import("./result.ts");
+const { dispatchCli } = await import("./runtime.ts");
+const { withPavedCommand } = await import("./lib/paved-command.ts");
+type CommandResult = import("./result.ts").CommandResult;
 
 function outputMode(argv: readonly string[]): "json" | "human" {
   return argv.includes("--json") ? "json" : "human";

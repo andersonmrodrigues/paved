@@ -5,6 +5,17 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Changed
+
+- The CLI, and the agent hooks that run it every turn, start and validate documents much
+  faster. Schemas are compiled into standalone validators at build time and used whenever
+  the Core's schemas match the ones they were built from; otherwise a schema registry is
+  built once per process, reused while the schema files are unchanged, and parses only the
+  schemas a validation reaches. Command modules load on demand, and Node's compile cache
+  is enabled. On a fresh project `paved verify --changed --recorded` (the Stop hook) drops
+  from about 400 ms to about 100 ms, `paved doctor --quick` (SessionStart) from about
+  540 ms to about 200 ms, and `paved status` from about 1.1 s to about 250 ms.
+
 ## [3.4.2] - 2026-11-29
 
 ### Changed

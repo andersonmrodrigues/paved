@@ -1,25 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { doctorHandler } from "./commands/doctor.js";
-import { decisionHandler } from "./commands/decision.js";
-import { agentHandler } from "./commands/agent.js";
-import { generateHandler } from "./commands/generate.js";
-import { gardenerHandler } from "./commands/gardener.js";
-import { reviewHandler } from "./commands/review.js";
-import { initHandler } from "./commands/init.js";
-import { statusHandler } from "./commands/status.js";
-import { testHandler } from "./commands/test.js";
-import { updateHandler } from "./commands/update.js";
-import { verifyHandler } from "./commands/verify.js";
-import { stepHandler } from "./commands/workflow.js";
-import { previewHandler } from "./commands/preview.js";
-import { workbenchHandler } from "./commands/workbench.js";
-import { toolHandler } from "./commands/tool.js";
-import { delegationHandler } from "./commands/delegation.js";
-import { contextHandler } from "./commands/context.js";
-import { taskHandler } from "./commands/task.js";
-import { deliveryHandler } from "./commands/delivery.js";
 import { createDiagnostic, createResult } from "./result.js";
 import { CliPathError, resolveCoreRoot, resolveProjectRoot } from "./paths.js";
 import { assertAnswerIdentity, parseAnswerFlags, recordedIdentity } from "./lib/decisions/answers.js";
@@ -762,28 +743,30 @@ function defaultHandler(invocation) {
                 remediation: "Install a complete Paved runtime package." })],
     });
 }
+// Handlers load on demand: a command pays only for the modules it runs, which keeps short
+// commands (and the agent hooks that call them) from importing every other command first.
 const DEFAULT_HANDLERS = {
-    agent: agentHandler,
-    decision: decisionHandler,
-    preview: previewHandler,
-    workbench: workbenchHandler,
-    tool: toolHandler,
-    delegation: delegationHandler,
-    context: contextHandler,
-    task: taskHandler,
-    delivery: deliveryHandler,
-    doctor: doctorHandler,
-    generate: generateHandler,
-    gardener: gardenerHandler,
-    review: reviewHandler,
-    init: initHandler,
-    status: statusHandler,
-    test: testHandler,
-    update: updateHandler,
-    verify: verifyHandler,
-    intent: stepHandler,
-    plan: stepHandler,
-    execute: stepHandler,
+    agent: async (invocation) => (await import("./commands/agent.js")).agentHandler(invocation),
+    decision: async (invocation) => (await import("./commands/decision.js")).decisionHandler(invocation),
+    preview: async (invocation) => (await import("./commands/preview.js")).previewHandler(invocation),
+    workbench: async (invocation) => (await import("./commands/workbench.js")).workbenchHandler(invocation),
+    tool: async (invocation) => (await import("./commands/tool.js")).toolHandler(invocation),
+    delegation: async (invocation) => (await import("./commands/delegation.js")).delegationHandler(invocation),
+    context: async (invocation) => (await import("./commands/context.js")).contextHandler(invocation),
+    task: async (invocation) => (await import("./commands/task.js")).taskHandler(invocation),
+    delivery: async (invocation) => (await import("./commands/delivery.js")).deliveryHandler(invocation),
+    doctor: async (invocation) => (await import("./commands/doctor.js")).doctorHandler(invocation),
+    generate: async (invocation) => (await import("./commands/generate.js")).generateHandler(invocation),
+    gardener: async (invocation) => (await import("./commands/gardener.js")).gardenerHandler(invocation),
+    review: async (invocation) => (await import("./commands/review.js")).reviewHandler(invocation),
+    init: async (invocation) => (await import("./commands/init.js")).initHandler(invocation),
+    status: async (invocation) => (await import("./commands/status.js")).statusHandler(invocation),
+    test: async (invocation) => (await import("./commands/test.js")).testHandler(invocation),
+    update: async (invocation) => (await import("./commands/update.js")).updateHandler(invocation),
+    verify: async (invocation) => (await import("./commands/verify.js")).verifyHandler(invocation),
+    intent: async (invocation) => (await import("./commands/workflow.js")).stepHandler(invocation),
+    plan: async (invocation) => (await import("./commands/workflow.js")).stepHandler(invocation),
+    execute: async (invocation) => (await import("./commands/workflow.js")).stepHandler(invocation),
 };
 export async function dispatchCli(options = {}) {
     const argv = options.argv ?? [];
