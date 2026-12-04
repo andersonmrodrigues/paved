@@ -5,6 +5,8 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+## [3.4.3] - 2026-12-04
+
 ### Changed
 
 - The CLI, and the agent hooks that run it every turn, start and validate documents much
