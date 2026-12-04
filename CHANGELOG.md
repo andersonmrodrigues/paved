@@ -29,6 +29,8 @@ releases, not the development sequence used to build them.
   (`<run>-2`).
 - A workflow run record that records the same gate of a phase twice is reported, since
   the commands read the first record and the run assessment read the last.
+- Decision effect tiers reject inherited object names such as `valueOf` as unknown effect
+  classes instead of returning a malformed tier.
 
 ## [3.4.2] - 2026-11-29
 
