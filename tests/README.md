@@ -37,7 +37,7 @@ parallel test frameworks:
 | Failure / recovery | Invalid state, failed checks, staged update rejection, directory-swap rollback, unfinished-backup detection, ownership conflicts, stale operation locks, safe dry runs and atomic file replacement. |
 | Determinism / idempotency | Repeated generation and Gardener analysis, ordered adapter/generator resolution and stable evidence. |
 | Concurrency | Generation, verification and update acquire one consumer-level exclusive lock; collisions with a running operation fail with `PAVED_OPERATION_IN_PROGRESS`, and a lock whose owner exited is reclaimed with `PAVED_OPERATION_LOCK_RECLAIMED`. Gardener is read-only and may observe either side of the atomic update swap rather than a cross-file snapshot. |
-| Regression | Added beside the capability that owns the behavior, rather than in a duplicate regression framework. |
+| Regression | Added beside the capability that owns the behavior, rather than in a duplicate regression framework. Fixed bugs that can be stated as a general rule also have a fast-check property (`*.property.test.ts`, or `*.property.e2e.test.ts` when it drives the CLI or a hook) that failed on the pre-fix code; [PROPERTY-REGRESSIONS.md](PROPERTY-REGRESSIONS.md) maps every fix commit to its property, or says why it has none. |
 
 Automatic schema migrations and remote distribution are not implemented, so there is no
 migration engine or remote compatibility matrix to exercise. The suite uses synthetic

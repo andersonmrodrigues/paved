@@ -5,6 +5,11 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Fixed
+
+- Decision effect tiers reject inherited object names such as `valueOf` as unknown effect
+  classes instead of returning a malformed tier.
+
 ## [3.4.2] - 2026-11-29
 
 ### Changed
