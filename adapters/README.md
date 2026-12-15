@@ -7,10 +7,13 @@ project-specific context.
 
 The current set includes the Git and AWS infrastructure adapters and technology adapters
 `technology/java`, `technology/quarkus`, `technology/typescript`,
-`technology/angular`, `technology/dart`, `technology/flutter` and
-`technology/postgresql`. Quarkus depends on Java and Flutter depends on Dart.
+`technology/angular`, `technology/dart`, `technology/flutter`,
+`technology/postgresql` and `technology/web-platform`. Quarkus depends on Java and Flutter depends on Dart.
 TypeScript, Angular, Dart, Flutter and PostgreSQL remain independently selectable
 when their evidence is present.
+
+Web platform routes browser-facing work to Modern Web Guidance when the host has it
+and asks agents to follow the project's browser support policy.
 
 Flutter also supplies on-demand implementation guidance for shared iOS, Android and
 Web applications. The selected targets and repository architecture remain

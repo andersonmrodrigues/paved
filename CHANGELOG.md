@@ -5,6 +5,17 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Added
+
+- `technology/web-platform` adapter for repositories with a browser framework or Vite in
+  `package.json`. Its knowledge routes browser-facing HTML, CSS and client-side
+  JavaScript work to Modern Web Guidance when the skill is installed, falls back to its
+  CLI or to MDN, and explains how to use the advisory legacy-pattern scan without
+  treating it as verification. The rule
+  `adapter-web-platform.compatibility.follow-browser-support-policy` makes agents check
+  features against the project's recorded browser support policy, default to Baseline
+  Widely available when none is recorded, and propose a policy for the user to confirm.
+
 ## [3.4.4] - 2026-12-15
 
 ### Changed
