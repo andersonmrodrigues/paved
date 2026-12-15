@@ -5,6 +5,8 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+## [3.4.4] - 2026-12-15
+
 ### Changed
 
 - The document preview and the Workbench follow current web platform guidance. A comment
