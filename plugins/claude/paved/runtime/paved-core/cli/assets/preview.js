@@ -27,14 +27,26 @@ function loadMermaid() {
   return mermaidPromise;
 }
 
+const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
 async function renderDiagrams(nodes) {
   try {
+    // Keep each diagram's source so it can be drawn again when the color scheme changes.
+    for (const node of nodes) {
+      if (node.dataset.source === undefined) node.dataset.source = node.textContent;
+      else { node.textContent = node.dataset.source; node.removeAttribute('data-processed'); }
+    }
     const mermaid = await loadMermaid();
-    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: darkScheme.matches ? 'dark' : 'default' });
     await mermaid.run({ nodes });
   }
   catch { message('Um diagrama Mermaid não pôde ser renderizado.'); }
 }
+
+darkScheme.addEventListener('change', () => {
+  const diagrams = article.querySelectorAll('pre.mermaid[data-source]');
+  if (diagrams.length > 0) renderDiagrams([...diagrams]);
+});
 
 let messageTimer;
 function message(text) {

@@ -5,6 +5,14 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Changed
+
+- The document preview and the Workbench follow the system light or dark preference.
+  Colors use `light-dark()`, the pages declare `color-scheme`, and Mermaid diagrams are
+  drawn with the matching theme and redrawn when the preference changes.
+- The preview's Content Security Policy allows only the pinned Mermaid file from the CDN,
+  instead of the whole `cdn.jsdelivr.net` origin.
+
 ## [3.4.4] - 2026-12-15
 
 ### Changed
