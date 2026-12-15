@@ -56,6 +56,7 @@ button.quiet { background: transparent; color: #315d4c; }
 #handoff { border-color: #e4c56a; background: #fffaf0; font-size:0.8125rem; line-height: 1.5; }
 #handoff p { margin-top: 0; }
 #handoff button { width: 100%; }
+#prompt-fallback[hidden] { display: none; }
 #prompt-fallback { margin-top: 10px; font-family: ui-monospace, monospace; font-size: 0.75rem; }
 #message { min-height: 24px; color: #a43227; font-size:0.8125rem; }
 @media (max-width: 900px) { main, main:has(nav:not([hidden])) { display: block; } nav { border-right: 0; border-bottom: 1px solid #dce2dc; } aside { border-left: 0; border-top: 1px solid #dce2dc; } article { padding: 28px; } }
