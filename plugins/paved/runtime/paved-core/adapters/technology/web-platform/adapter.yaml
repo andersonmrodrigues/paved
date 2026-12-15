@@ -1,0 +1,32 @@
+apiVersion: paved/v1
+kind: Adapter
+id: technology/web-platform
+title: Web platform
+version: 0.1.0
+summary: Working guidance for repositories with browser-facing HTML, CSS or client-side JavaScript, routed to Modern Web Guidance when installed.
+requires:
+  core: ^1.0.0 || ^2.0.0 || ^3.0.0
+detect:
+  file_contains:
+    - glob: package.json
+      pattern: '"(react-dom|vue|svelte|@angular/core|preact|solid-js|lit|astro|next|nuxt|@sveltejs/kit|@remix-run/react|vite)"\s*:'
+  confidence: strong
+provides:
+  knowledge:
+    - knowledge/working-with-the-web-platform.md
+  rules:
+    - rules/compatibility/follow-browser-support-policy.yaml
+sources:
+  - title: Modern Web Guidance
+    url: https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0
+    retrieved_at: 2026-12-15
+  - title: Modern Web Guidance documentation
+    url: https://developer.chrome.com/docs/modern-web-guidance
+    retrieved_at: 2026-12-15
+  - title: Baseline
+    url: https://web.dev/baseline
+    retrieved_at: 2026-12-15
+  - title: Web features explorer
+    url: https://web-platform-dx.github.io/web-features-explorer/
+    retrieved_at: 2026-12-15
+reviewed_at: 2026-12-15

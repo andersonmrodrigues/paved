@@ -17,7 +17,7 @@ function detected(name: string, id: string) { return inspect(name).detection.fin
 
 test('adapter contracts validate and maintain independent versions and compatibility', () => {
   const registry = createRegistry(join(core, 'schemas'), ['paved/v1']);
-  assert.equal(adapters.length, 10);
+  assert.equal(adapters.length, 11);
   for (const adapter of adapters) assert.equal(registry.validate(adapter).valid, true, adapter.id);
   const bad = { ...adapters[0], version: 'latest' };
   assert.equal(registry.validate(bad).valid, false);
@@ -323,7 +323,7 @@ test('adapter evidence omits sensitive values and generators consume resolved ev
   assert.match(architecture, /adapter_version: 0.3.0/);
   assert.doesNotMatch(architecture, /TOP_SECRET_VALUE|secret-host/);
   const manifest = parse(readFileSync(join(root, '.paved/manifest.yaml'), 'utf8')) as {adapters: {id:string}[]};
-  assert.deepEqual(manifest.adapters.map(a=>a.id), ['technology/angular','technology/postgresql','technology/typescript']);
+  assert.deepEqual(manifest.adapters.map(a=>a.id), ['technology/angular','technology/postgresql','technology/typescript','technology/web-platform']);
   assert.ok(result.unmatchedTechnologies.includes('Node.js package scripts'));
 });
 
