@@ -1,0 +1,28 @@
+apiVersion: paved/v1
+kind: Rule
+id: adapter-web-platform.compatibility.follow-browser-support-policy
+title: Follow the project's browser support policy
+rationale: >
+  Whether a web platform feature needs a fallback, a polyfill or a different design depends
+  on which browsers the project supports. Without a stated policy, agents either add
+  fallbacks and dependencies nobody needs or ship features some users cannot run, and
+  different sessions make different choices for the same code.
+applies_to: {}
+rule: >
+  Before using a browser feature in HTML, CSS or client-side JavaScript, check it against
+  the project's browser support policy, recorded in the project context, AGENTS.md or
+  CLAUDE.md. Use a feature without a fallback only when the policy covers it; otherwise
+  apply a fallback or graceful degradation that the policy allows, or choose another
+  approach. When no policy is recorded, treat Baseline Widely available features as
+  supported, give other features a feature-detected fallback, and propose a one-line
+  policy for the user to confirm instead of inventing one. Do not add a polyfill or
+  compatibility dependency that the policy does not call for.
+enforcement:
+  mechanism: agent
+  layer: rule
+severity: warning
+verification: >
+  Every newly used web platform feature outside the policy, or outside Baseline Widely
+  available when no policy exists, has a fallback or a recorded reason, and the report
+  names the policy it was checked against or states that none was recorded.
+overridable: true

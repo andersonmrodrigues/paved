@@ -54,6 +54,7 @@ adapter contracts: Quarkus requires Java, and Flutter requires Dart.
 | `technology/postgresql` | PostgreSQL schemas, queries and database practices | [adapter.yaml](../adapters/technology/postgresql/adapter.yaml) |
 | `technology/quarkus` | Quarkus applications | [adapter.yaml](../adapters/technology/quarkus/adapter.yaml) |
 | `technology/typescript` | TypeScript projects | [adapter.yaml](../adapters/technology/typescript/adapter.yaml) |
+| `technology/web-platform` | Browser-facing HTML, CSS and client-side JavaScript, routed to Modern Web Guidance when installed, with a browser support policy rule | [adapter.yaml](../adapters/technology/web-platform/adapter.yaml) |
 
 ## Examples
 

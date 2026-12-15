@@ -17,7 +17,7 @@ describe("representative consumer runtimes", () => {
     { name: "java-quarkus", expected: ["technology/java", "technology/quarkus"], populate: (root: string) => {
       cpSync(join(core, "tests/fixtures/adapters/quarkus-project"), root, { recursive: true });
     } },
-    { name: "typescript-angular", expected: ["technology/angular", "technology/typescript"], populate: (root: string) => {
+    { name: "typescript-angular", expected: ["technology/angular", "technology/typescript", "technology/web-platform"], populate: (root: string) => {
       cpSync(join(core, "tests/fixtures/adapters/angular-project"), root, { recursive: true });
       writeFileSync(join(root, "tsconfig.json"), '{"compilerOptions":{"strict":true}}');
     } },
