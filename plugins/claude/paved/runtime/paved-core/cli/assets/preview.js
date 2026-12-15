@@ -247,17 +247,24 @@ article.addEventListener('pointerup', captureSelection);
 // dragging the selection handles fires no pointer events on the article), so also react to
 // selectionchange once it settles, unless a pointer is still down or the user is typing a comment.
 let pointerDown = false;
+let shiftDown = false; // a keyboard selection in progress; the Shift keyup handler captures it
 let selectionTimer;
+document.addEventListener('keydown', (event) => { if (event.key === 'Shift') shiftDown = true; });
+window.addEventListener('blur', () => { shiftDown = false; pointerDown = false; });
 article.addEventListener('pointerdown', () => { pointerDown = true; });
 document.addEventListener('pointerup', () => { pointerDown = false; });
 document.addEventListener('pointercancel', () => { pointerDown = false; });
 document.addEventListener('selectionchange', () => {
   clearTimeout(selectionTimer);
   selectionTimer = setTimeout(() => {
-    if (!pointerDown && !compose.contains(document.activeElement)) captureSelection();
+    if (!pointerDown && !shiftDown && !compose.contains(document.activeElement)) captureSelection();
   }, 500);
 });
-document.addEventListener('keyup', (event) => { if (event.key === 'Shift' && !compose.contains(event.target)) captureSelection(); });
+document.addEventListener('keyup', (event) => {
+  if (event.key !== 'Shift') return;
+  shiftDown = false;
+  if (!compose.contains(event.target)) captureSelection();
+});
 
 document.getElementById('cancel-comment').addEventListener('click', () => { compose.hidden = true; });
 document.getElementById('send-comment').addEventListener('click', async () => {
