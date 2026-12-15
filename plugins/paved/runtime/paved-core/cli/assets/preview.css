@@ -4,7 +4,7 @@ body { margin: 0; }
 header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; border-bottom: 1px solid light-dark(#dce2dc, #191d1a); background: light-dark(#fff, #090909); }
 header div { display: flex; align-items: baseline; gap: 18px; }
 header strong { font-size:1.25rem; color: light-dark(#164a3f, #84afa3); }
-header span, small, .hint, #version, #connection { color: light-dark(#60716a, #6d7b75); }
+header span, small, .hint, #version, #connection { color: light-dark(#60716a, #7c8a84); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; min-height: calc(100vh - 64px); }
 main:has(nav:not([hidden])) { grid-template-columns: 260px minmax(0, 1fr) 370px; }
 nav { border-right: 1px solid light-dark(#dce2dc, #191d1a); background: light-dark(#fff, #090909); padding: 24px 16px; overflow: auto; }
@@ -32,7 +32,7 @@ article blockquote { border-left: 3px solid light-dark(#b2c9bb, #25352b); margin
 article table { border-collapse: collapse; width: 100%; }
 article th, article td { padding: 8px 12px; border: 1px solid light-dark(#dae2da, #191e19); }
 article img { max-width: 100%; }
-::highlight(paved-comments) { background: light-dark(#ffe7a3, #231300); }
+::highlight(paved-comments) { background: light-dark(#ffe7a3, #7a5f12); color: light-dark(#182329, #ffffff); }
 aside { border-left: 1px solid light-dark(#dce2dc, #191d1a); background: light-dark(#fff, #090909); padding: 24px; overflow: auto; }
 .aside-header { display: flex; justify-content: space-between; align-items: center; }
 .aside-header h2 { font-size:1.0625rem; margin: 0; }
@@ -49,8 +49,8 @@ button.quiet { background: transparent; color: light-dark(#315d4c, #749a8a); }
 .comment { font-size:0.875rem; }
 .comment.resolved { opacity: .65; }
 .comment p { margin-bottom: 0; white-space: pre-wrap; }
-.comment .status { display: block; color: light-dark(#496958, #6f8a7b); font-size:0.75rem; margin-top: 10px; }
-.comment .status.open { color: light-dark(#8a6d12, #88702d); }
+.comment .status { display: block; color: light-dark(#496958, #728d7e); font-size:0.75rem; margin-top: 10px; }
+.comment .status.open { color: light-dark(#8a6d12, #9d8543); }
 .comment .status.working { color: light-dark(#1f604e, #699d8b); font-weight: 600; }
 .comment .reply { margin-top: 8px; padding: 8px 10px; background: light-dark(#f1f6f2, #0d100e); border-radius: 6px; font-size:0.8125rem; }
 #handoff { border-color: light-dark(#e4c56a, #3f2800); background: light-dark(#fffaf0, #0e0b06); font-size:0.8125rem; line-height: 1.5; }
@@ -58,6 +58,6 @@ button.quiet { background: transparent; color: light-dark(#315d4c, #749a8a); }
 #handoff button { width: 100%; }
 #prompt-fallback[hidden] { display: none; }
 #prompt-fallback { margin-top: 10px; font-family: ui-monospace, monospace; font-size: 0.75rem; }
-#message { min-height: 24px; color: light-dark(#a43227, #c56255); font-size:0.8125rem; }
+#message { min-height: 24px; color: light-dark(#a43227, #cc685b); font-size:0.8125rem; }
 @media (max-width: 900px) { main, main:has(nav:not([hidden])) { display: block; } nav { border-right: 0; border-bottom: 1px solid light-dark(#dce2dc, #191d1a); } aside { border-left: 0; border-top: 1px solid light-dark(#dce2dc, #191d1a); } article { padding: 28px; } }
 .visually-hidden, .phase span.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
