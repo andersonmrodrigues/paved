@@ -27,6 +27,15 @@ function loadMermaid() {
   return mermaidPromise;
 }
 
+async function renderDiagrams(nodes) {
+  try {
+    const mermaid = await loadMermaid();
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+    await mermaid.run({ nodes });
+  }
+  catch { message('Um diagrama Mermaid não pôde ser renderizado.'); }
+}
+
 let messageTimer;
 function message(text) {
   document.getElementById('message').textContent = text;
@@ -188,14 +197,8 @@ async function refresh() {
       current = await request(`/api/document?path=${encodeURIComponent(entry.path)}`);
       article.innerHTML = documentPolicy ? documentPolicy.createHTML(current.html) : current.html;
       const diagrams = article.querySelectorAll('pre.mermaid');
-      if (diagrams.length > 0) {
-        try {
-          const mermaid = await loadMermaid();
-          mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
-          await mermaid.run({ nodes: diagrams });
-        }
-        catch { message('Um diagrama Mermaid não pôde ser renderizado.'); }
-      }
+      // Not awaited: a slow or unreachable CDN must not hold up the next state poll.
+      if (diagrams.length > 0) renderDiagrams(diagrams);
       for (const link of article.querySelectorAll('a')) { link.rel = 'noreferrer noopener'; link.target = '_blank'; }
       compose.hidden = true;
       if (changedDocument) window.scrollTo(0, 0);
@@ -240,6 +243,20 @@ function captureSelection() {
 // Pointer covers mouse, pen and touch. Keyboard selections (Shift + arrows with caret browsing)
 // fire keyup on whatever has focus, so listen on the document; captureSelection checks the range.
 article.addEventListener('pointerup', captureSelection);
+// Touch selections can end without pointerup (long press cancels the pointer stream, and
+// dragging the selection handles fires no pointer events on the article), so also react to
+// selectionchange once it settles, unless a pointer is still down or the user is typing a comment.
+let pointerDown = false;
+let selectionTimer;
+article.addEventListener('pointerdown', () => { pointerDown = true; });
+document.addEventListener('pointerup', () => { pointerDown = false; });
+document.addEventListener('pointercancel', () => { pointerDown = false; });
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selectionTimer);
+  selectionTimer = setTimeout(() => {
+    if (!pointerDown && !compose.contains(document.activeElement)) captureSelection();
+  }, 500);
+});
 document.addEventListener('keyup', (event) => { if (event.key === 'Shift' && !compose.contains(event.target)) captureSelection(); });
 
 document.getElementById('cancel-comment').addEventListener('click', () => { compose.hidden = true; });
