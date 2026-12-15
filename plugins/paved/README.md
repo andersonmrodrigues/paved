@@ -8,7 +8,7 @@ This directory is the installable plugin for Codex and Cursor. It is generated b
 
 - Plugin package version: `3.4.4`
 - Runtime: `paved-core@3.4.4` unpacked at `runtime/paved-core/`; its dependencies are bundled in its `node_modules/`.
-- Runtime integrity: `sha512-EoRAe2err9mLW57nQGnaurlQgQJQQnWHGQkzjHz1ulxO6Rfaehq7YiqDhqVP7YG+EJb+qhgI0efN0JbCCeEOxQ==`, checked over the runtime and its dependencies before activation
+- Runtime integrity: `sha512-A6hIUDGsfwYefYWgT+9ev7wFHqWiVicR4i3hCVogIg9554W1put9LZ5qpvihibLTglFGoLyEkD9tvilxNSfKXQ==`, checked over the runtime and its dependencies before activation
 - Launcher: `scripts/paved.mjs`
 - Lifecycle hooks: `hooks/hooks.json` adds a short session index and at turn end requests continuation when the changes have no passing recorded verification, without running checks itself, on supported, trusted hosts.
 - Optional update helper: from an initialized project, explicitly run `node "<plugin>/scripts/paved.mjs" auto-update configure --host codex --mode auto --interval-hours 24 --json`; use `auto-update status --json`, `auto-update check --host <host> --json`, or configure `--mode off` / `--mode notify`. Defaults are off. SessionStart checks due updates only after explicit authorization; UserPromptSubmit is not used. Cursor remains manual.

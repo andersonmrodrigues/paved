@@ -4,8 +4,9 @@ Use this guidance when a change touches browser-facing HTML, CSS or client-side
 JavaScript: pages, components, styles, forms, client-side performance, accessibility or
 browser security. Skip it for backend code, build tooling, tests and infrastructure. The
 repository decides which framework, design system and browsers apply. Detection looks for a browser framework or
-Vite in `package.json`; a repository of plain HTML files can select the adapter
-explicitly. This adapter only says how to find current platform guidance and how to choose between a native feature
+Vite in `package.json`. A repository of plain HTML files without one of those
+dependencies is not detected, and selecting the adapter there is rejected as
+undetected. This adapter only says how to find current platform guidance and how to choose between a native feature
 and a fallback.
 
 ## Where web platform knowledge comes from
