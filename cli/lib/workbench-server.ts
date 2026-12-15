@@ -42,7 +42,7 @@ export async function serveWorkbench(root: string, coreRoot: string): Promise<Wo
   const server = createServer(async (request, response) => {
     response.setHeader("x-content-type-options", "nosniff");
     response.setHeader("referrer-policy", "no-referrer");
-    response.setHeader("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'");
+    response.setHeader("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'");
     try {
       const url = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
       if (request.headers.host !== `127.0.0.1:${port}`) return error(response, 403, "Invalid host.");

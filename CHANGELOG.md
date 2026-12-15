@@ -5,6 +5,25 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Changed
+
+- The document preview and the Workbench follow current web platform guidance. A comment
+  can now be started from a selection made by touch, pen or keyboard, not only by mouse.
+  Both pages stop polling while their tab is hidden and refresh as soon as it is shown
+  again. Copying the agent prompt no longer uses the deprecated `execCommand('copy')`;
+  when the clipboard is unavailable the prompt is shown selected for manual copying. Font
+  sizes are in `rem`, so they follow the browser's text size, and the smallest labels are
+  a little larger. Workbench phases show a mark and a screen-reader status besides the
+  track color, and also work in forced-colors mode.
+- The Workbench enforces Trusted Types in its Content Security Policy. The preview writes
+  rendered documents through a Trusted Types policy and reports, without blocking, any
+  other HTML write.
+
+### Fixed
+
+- Completed phases in the Workbench now show as completed (green); they were styled as
+  pending because the stylesheet expected a `complete` status that runs never use.
+
 ## [3.4.3] - 2026-12-04
 
 ### Changed
