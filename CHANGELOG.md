@@ -5,6 +5,8 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-15
+
 ### Added
 
 - `technology/web-platform` adapter for repositories with a browser framework or Vite in
