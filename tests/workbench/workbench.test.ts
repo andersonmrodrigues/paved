@@ -22,6 +22,7 @@ describe("Paved Workbench", () => {
       assert.equal((await fetch(`http://127.0.0.1:${server.port}/api/state`)).status, 403);
       const page = await fetch(`http://127.0.0.1:${server.port}/?token=${server.token}`);
       assert.equal(page.status, 200);
+      assert.match(page.headers.get("content-security-policy") ?? "", /require-trusted-types-for 'script'; trusted-types 'none'/);
       assert.match(await page.text(), /Trabalho em andamento/);
       assert.equal((await api(server.port, server.token, "/workbench.css")).status, 200);
       const script = await api(server.port, server.token, "/workbench.js");

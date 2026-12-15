@@ -2,6 +2,8 @@ const labels = {
   classification: 'Classificação', context: 'Contexto', discovery: 'Descoberta', planning: 'Planejamento', implementation: 'Implementação', testing: 'Testes', validation: 'Validação', verification: 'Verificação', review: 'Revisão', completion: 'Conclusão',
   running: 'Em andamento', 'awaiting-approval': 'Aprovação pendente', 'awaiting-input': 'Decisão pendente', completed: 'Concluída', 'completed-with-warnings': 'Concluída com avisos', failed: 'Falhou', blocked: 'Bloqueada', cancelled: 'Cancelada', pending: 'Pendente',
 };
+// Phase status is also shown as a mark, so it does not depend on the track color alone.
+const PHASE_MARK = { completed: '✓ ', running: '● ', failed: '✕ ', blocked: '✕ ' };
 const $ = (id) => document.getElementById(id);
 const text = (value) => labels[value] || value || '—';
 const escapeDate = (value) => { const date = new Date(value); return Number.isNaN(date.valueOf()) ? 'horário desconhecido' : date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); };
@@ -24,7 +26,7 @@ function renderRun(run) {
   const request = document.createElement('p'); request.className = 'run-request'; request.textContent = run.inputs?.find((item) => item.id === 'request')?.value || run.workflow?.id || 'Classificação ainda pendente'; card.append(request);
   if (run.phases?.length) {
     const phases = document.createElement('div'); phases.className = 'phases';
-    for (const phase of run.phases) { const part = document.createElement('div'); part.className = `phase ${phase.status}`; const track = document.createElement('div'); track.className = 'track'; const label = document.createElement('span'); label.textContent = text(phase.phase); part.title = `${text(phase.phase)} · ${text(phase.status)}`; part.append(track,label); phases.append(part); }
+    for (const phase of run.phases) { const part = document.createElement('div'); part.className = `phase ${phase.status}`; const track = document.createElement('div'); track.className = 'track'; const label = document.createElement('span'); label.textContent = `${PHASE_MARK[phase.status] ?? ''}${text(phase.phase)}`; const status = document.createElement('span'); status.className = 'visually-hidden'; status.textContent = ` · ${text(phase.status)}`; label.append(status); part.title = `${text(phase.phase)} · ${text(phase.status)}`; part.append(track,label); phases.append(part); }
     card.append(phases);
   }
   const meta = document.createElement('div'); meta.className = 'run-meta';
@@ -71,4 +73,15 @@ document.addEventListener('click', async (event) => {
   try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'Comando copiado'; setTimeout(() => { button.textContent = 'Copiar próximo comando'; }, 1500); }
   catch { $('error').textContent = `Copie este comando: ${button.dataset.copy}`; }
 });
-$('refresh').addEventListener('click', refresh); refresh(); setInterval(refresh, 2000);
+$('refresh').addEventListener('click', refresh);
+const POLL_MS = 2000;
+let pollTimer;
+async function poll() {
+  clearTimeout(pollTimer);
+  await refresh();
+  // A hidden tab stops polling; visibilitychange refreshes as soon as it is shown again.
+  clearTimeout(pollTimer);
+  if (!document.hidden) pollTimer = setTimeout(poll, POLL_MS);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else clearTimeout(pollTimer); });
+poll();

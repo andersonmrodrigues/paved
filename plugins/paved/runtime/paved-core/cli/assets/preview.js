@@ -7,6 +7,9 @@ let state;
 let current = { path: '', sha: '', html: '' };
 let selected;
 let mermaidPromise;
+// The document HTML comes from the local server's markdown-it renderer with raw HTML disabled,
+// so it is the only string allowed into an HTML sink. The CSP reports any other write.
+const documentPolicy = window.trustedTypes?.createPolicy('paved-document', { createHTML: (html) => html });
 
 function loadMermaid() {
   if (window.mermaid) return Promise.resolve(window.mermaid);
@@ -170,13 +173,7 @@ function handoffPrompt() {
 }
 
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); return; } catch { /* fall back below */ }
-  const area = document.createElement('textarea');
-  area.value = text;
-  document.body.append(area);
-  area.select();
-  document.execCommand('copy');
-  area.remove();
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 
 async function refresh() {
@@ -189,7 +186,7 @@ async function refresh() {
     if (entry && (entry.path !== current.path || entry.sha !== current.sha)) {
       const changedDocument = entry.path !== current.path;
       current = await request(`/api/document?path=${encodeURIComponent(entry.path)}`);
-      article.innerHTML = current.html;
+      article.innerHTML = documentPolicy ? documentPolicy.createHTML(current.html) : current.html;
       const diagrams = article.querySelectorAll('pre.mermaid');
       if (diagrams.length > 0) {
         try {
@@ -220,7 +217,7 @@ function go(step) {
   if (target) location.hash = encodeURIComponent(target.path);
 }
 
-article.addEventListener('mouseup', () => {
+function captureSelection() {
   if (!state || !current.path) return;
   const selection = window.getSelection();
   if (!selection || selection.isCollapsed || !article.contains(selection.anchorNode) || !article.contains(selection.focusNode)) return;
@@ -238,7 +235,12 @@ article.addEventListener('mouseup', () => {
   document.getElementById('selection-quote').textContent = quote;
   compose.hidden = false;
   document.getElementById('comment-body').focus();
-});
+}
+
+// Pointer covers mouse, pen and touch. Keyboard selections (Shift + arrows with caret browsing)
+// fire keyup on whatever has focus, so listen on the document; captureSelection checks the range.
+article.addEventListener('pointerup', captureSelection);
+document.addEventListener('keyup', (event) => { if (event.key === 'Shift' && !compose.contains(event.target)) captureSelection(); });
 
 document.getElementById('cancel-comment').addEventListener('click', () => { compose.hidden = true; });
 document.getElementById('send-comment').addEventListener('click', async () => {
@@ -253,11 +255,30 @@ document.getElementById('send-comment').addEventListener('click', async () => {
   } catch (error) { message(error.message); }
 });
 document.getElementById('copy-prompt').addEventListener('click', async () => {
-  await copy(handoffPrompt());
-  message('Prompt copiado. Cole no terminal do agente.');
+  const prompt = handoffPrompt();
+  const fallback = document.getElementById('prompt-fallback');
+  if (await copy(prompt)) {
+    fallback.hidden = true;
+    message('Prompt copiado. Cole no terminal do agente.');
+    return;
+  }
+  fallback.value = prompt;
+  fallback.hidden = false;
+  fallback.focus();
+  fallback.select();
+  message('Não foi possível copiar automaticamente. O prompt está selecionado abaixo; copie e cole no terminal do agente.');
 });
 document.getElementById('previous').addEventListener('click', () => go(-1));
 document.getElementById('next').addEventListener('click', () => go(1));
 window.addEventListener('hashchange', refresh);
-refresh();
-setInterval(refresh, 1500);
+const POLL_MS = 1500;
+let pollTimer;
+async function poll() {
+  clearTimeout(pollTimer);
+  await refresh();
+  // A hidden tab stops polling; visibilitychange refreshes as soon as it is shown again.
+  clearTimeout(pollTimer);
+  if (!document.hidden) pollTimer = setTimeout(poll, POLL_MS);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else clearTimeout(pollTimer); });
+poll();

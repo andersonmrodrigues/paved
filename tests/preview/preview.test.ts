@@ -98,6 +98,7 @@ describe("Markdown preview", () => {
       const page = await pageResponse.text();
       assert.match(page, /<script src="\/preview\.js" defer><\/script>/);
       assert.match(pageResponse.headers.get("content-security-policy") ?? "", /script-src 'self' https:\/\/cdn\.jsdelivr\.net/);
+      assert.match(pageResponse.headers.get("content-security-policy-report-only") ?? "", /require-trusted-types-for 'script'; trusted-types paved-document/);
       const document = await (await api(server.port, server.token, "/api/document?path=plan.md")).json() as { html: string };
       assert.match(document.html, /<pre class="mermaid">graph TD\n  A --&gt; B\n<\/pre>/);
       assert.match(document.html, /<pre class="mermaid">stateDiagram-v2\n  \[\*\] --&gt; PENDING\n<\/pre>/);

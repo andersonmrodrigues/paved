@@ -92,6 +92,9 @@ export async function servePreview(root, coreRoot, name) {
         response.setHeader("x-content-type-options", "nosniff");
         response.setHeader("referrer-policy", "no-referrer");
         response.setHeader("content-security-policy", "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'");
+        // Report-only until Mermaid's own HTML writes are covered: the document itself already goes
+        // through the paved-document policy in preview.js, so violations show up in the console only.
+        response.setHeader("content-security-policy-report-only", "require-trusted-types-for 'script'; trusted-types paved-document");
         try {
             const url = new URL(request.url ?? "/", `http://127.0.0.1:${serverPort}`);
             const cookieName = `paved_preview_${serverPort}`;
