@@ -34,7 +34,7 @@ const fixture = (name: string) => join(ROOT, "tests", "fixtures", "adapters", na
 
 const cases: { name: string; expected: string[]; populate: (root: string) => void }[] = [
   { name: "java-quarkus", expected: ["technology/java", "technology/quarkus"], populate: (root) => cpSync(fixture("quarkus-project"), root, { recursive: true }) },
-  { name: "typescript-angular", expected: ["technology/angular", "technology/typescript"], populate: (root) => {
+  { name: "typescript-angular", expected: ["technology/angular", "technology/typescript", "technology/web-platform"], populate: (root) => {
     cpSync(fixture("angular-project"), root, { recursive: true });
     writeFileSync(join(root, "tsconfig.json"), '{"compilerOptions":{"strict":true}}');
   } },
