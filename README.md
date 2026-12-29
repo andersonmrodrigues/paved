@@ -114,8 +114,8 @@ plugin and contract checks. Larger design choices are written down in
 
 For quick local feedback, `npm run check:fast` runs type checking and the fast
 unit/contract profile. `npm run check` still runs every test. The marked E2E tests can
-also be run with `npm run check:e2e`; GitHub Actions provides a manual `e2e` workflow
-for that profile.
+also be run with `npm run check:e2e`. GitHub Actions runs both profiles in parallel on
+every pull request.
 
 I use Paved on my own projects, and most fixes come from that. Version 2.6.0, for
 example, came out of building a [payment ledger service](https://github.com/andersonmrodrigues/payment-ledger-service)
