@@ -5,6 +5,8 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-29
+
 ### Added
 
 - `codebase-audit` skill: reports low-value code and tests that are already in a repository
