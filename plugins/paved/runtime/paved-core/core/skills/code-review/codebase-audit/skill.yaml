@@ -1,0 +1,19 @@
+apiVersion: paved/v1
+kind: Skill
+id: core.code-review.codebase-audit
+version: 0.1.0
+status: experimental
+category: code-review
+context:
+  required: []
+  optional: [rules, architecture, feature-map]
+tools:
+  required: [core.repository.status]
+rules:
+  - core.quality.unknowns-stay-unknown
+verification:
+  required: []
+evidence:
+  required: [review]
+references:
+  - references/low-value-code.md

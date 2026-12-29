@@ -1,0 +1,52 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:paved:schema:harness-case:v1
+title: Paved harness case
+description: >
+  A recorded agent mistake as a task that can be given again: the original request, the
+  commit it started from, and the check or rule that must hold this time. Derived by
+  `paved gardener cases`.
+type: object
+additionalProperties: false
+required: [apiVersion, kind, id, proposal, problem, repository_revision, workflow, inputs, expectation, recorded_failure]
+properties:
+  apiVersion: { $ref: "urn:paved:schema:common:v1#/$defs/apiVersion" }
+  kind: { const: HarnessCase }
+  id: { type: string, pattern: "^case-[a-f0-9]{20}$" }
+  proposal:
+    description: The Gardener proposal whose evidence holds the mistake.
+    type: string
+    pattern: "^proposal-[a-f0-9]{20}$"
+  problem: { $ref: "urn:paved:schema:common:v1#/$defs/nonEmptyString" }
+  repository_revision:
+    description: Full commit the recorded run started from. Uncommitted changes of that time are not part of it.
+    type: string
+    pattern: "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+  workflow: { $ref: "urn:paved:schema:common:v1#/$defs/workflowRef" }
+  inputs:
+    description: The recorded run's inputs, verbatim.
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, value, source]
+      properties:
+        id: { $ref: "urn:paved:schema:common:v1#/$defs/name" }
+        value: { $ref: "urn:paved:schema:common:v1#/$defs/nonEmptyString" }
+        source: { enum: [human, ticket, repository] }
+  expectation:
+    description: "What must hold: a `check` passes, a `rule` is respected, or a required `verification` type is recorded."
+    type: object
+    additionalProperties: false
+    required: [type, ref]
+    properties:
+      type: { enum: [check, rule, verification] }
+      ref: { $ref: "urn:paved:schema:common:v1#/$defs/nonEmptyString" }
+  recorded_failure:
+    type: object
+    additionalProperties: false
+    required: [run, record, item]
+    properties:
+      run: { $ref: "urn:paved:schema:common:v1#/$defs/name" }
+      record: { $ref: "urn:paved:schema:common:v1#/$defs/relativePath" }
+      item: { $ref: "urn:paved:schema:common:v1#/$defs/nonEmptyString" }

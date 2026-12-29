@@ -76,6 +76,21 @@ no second incident. Do not keep it only in your own notes or memory; propose it:
 7. Hand the proposal to a human. Do not apply changes to rules, skills, Core or project
    architecture on your own.
 
+### Time lost waiting for checks
+
+`paved gardener timings` lists how long each configured check took in the recorded
+evidence, the most total time first. Start with the first entries. Find out why the check is
+slow before proposing anything (`profiling`), and propose a faster equivalent: a narrower
+scope for a small change, work shared between checks, or a faster tool. Never propose
+dropping or weakening a check to save time, and state the time before and after.
+
+### Proving that a fix to the path works
+
+`paved gardener cases` lists recorded mistakes that can be given to an agent again: the
+original request, the commit it started from and the check or rule that must hold. Use one
+with the `harness-refinement` skill to show that a changed instruction or skill prevents the
+mistake.
+
 ## Tools
 
 `core.repository.diff` to cite the incidents precisely.

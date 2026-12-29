@@ -29,6 +29,11 @@ Usage measurements are reported by Claude Code or Codex and are not independentl
 verified by Paved. A missing check, mismatched setup, or missing independent review
 makes the comparison inconclusive. The baseline remains the default on a tie.
 
+The task can come from the repository's own history: `paved gardener cases` lists recorded
+mistakes with the request, starting commit and expectation needed to
+[give them to an agent again](gardener.md#harness-cases). The baseline must repeat the
+recorded failure before a candidate that avoids it means anything.
+
 This is an opt-in procedure, not a request to spawn experiments for routine work. It
 does not introduce provider APIs or model catalogs: Claude Code and Codex remain the
 session executors and select concrete models. A result from one task is not a persistent

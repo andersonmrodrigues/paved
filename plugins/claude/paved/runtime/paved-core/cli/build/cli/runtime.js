@@ -130,7 +130,7 @@ function commandUsage(command) {
         if (command === "delivery")
             commandOptions.push("  --base <target> --change <id> --head <revision>  Bind the action to the exact target, change request and full head.", "  approve          Record the user's explicit approval after freshness and repository-host identity checks.", "  merge            Merge only with a matching patch-bound approval; the host must still accept the exact head.");
         if (command === "gardener")
-            commandOptions.push("  debt             List tracked shortcut: comments.", "  correction --text <words> --evidence <path[:line]|commit|url>  Propose a person's correction, verbatim, as a project rule; --evidence is repeatable.");
+            commandOptions.push("  debt             List tracked shortcut: comments.", "  timings          List how long each configured check took, from recorded evidence.", "  cases            List recorded mistakes as cases an agent can be given again.", "  correction --text <words> --evidence <path[:line]|commit|url>  Propose a person's correction, verbatim, as a project rule; --evidence is repeatable.");
         if (command === "review")
             commandOptions.push("  plan [--base <ref>]  Recommend review scope from the change; without a base, consider the working tree against HEAD.", "  --base <ref>     Review everything changed since the merge base with <ref>, including uncommitted and untracked files.", "  --range <a..b>   Review the commits in a range; a...b starts at their merge base.", "  --evidence <path>  Check the reviewer's ChangeReview against the change as it is now.");
         if (command === "tool")

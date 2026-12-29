@@ -5,6 +5,19 @@ releases, not the development sequence used to build them.
 
 ## [Unreleased]
 
+### Added
+
+- `codebase-audit` skill: reports low-value code and tests that are already in a repository
+  (tests that cannot fail, pass-through wrappers, impossible cases, repeated logic) without
+  changing anything. A second agent tries to prove each candidate is needed before it is
+  reported. Change reviews use the same catalog for added code.
+- `paved gardener timings` lists how long each configured check took, from the evidence
+  already recorded, with the most total time first.
+- `paved gardener cases` turns recurring recorded mistakes into `HarnessCase` documents
+  (the request, the starting commit and the check or rule that must hold), so the
+  `harness-refinement` skill can show whether a changed instruction prevents them. It says
+  why the other mistakes cannot be replayed.
+
 ## [3.5.0] - 2026-12-15
 
 ### Added

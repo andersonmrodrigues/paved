@@ -1,6 +1,7 @@
 # Specialist review lenses
 
-Activate `change-review` for change correctness and `task-review` for requirement quality.
+Activate `change-review` for change correctness, `codebase-audit` for needless code and
+tests that were there before the change, and `task-review` for requirement quality.
 Use `security-review` for exploitable defects, `threat-modeling` for trust boundaries,
 `backend-performance` or `frontend-performance` for measured bottlenecks, and `profiling`
 for measurement design.

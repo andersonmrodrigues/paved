@@ -20,6 +20,7 @@ schemas:
   WorkflowRun: schemas/workflow-run.schema.yaml
   DelegationPlan: schemas/delegation-plan.schema.yaml
   DelegationResult: schemas/delegation-result.schema.yaml
+  HarnessCase: schemas/harness-case.schema.yaml
   HarnessEvaluation: schemas/harness-evaluation.schema.yaml
   Tool: schemas/tool.schema.yaml
   ToolImplementation: schemas/tool-implementation.schema.yaml
@@ -293,6 +294,12 @@ consumer_layout:
     description: >
       Concise host-reported result notes for delegation tasks. Their digests are recorded
       in the matching delegation plan; they are reports, not verification evidence.
+  - path: .paved/generated/harness-cases/
+    ownership: disposable
+    required: false
+    committed: false
+    schema: HarnessCase
+    description: Recorded mistakes kept as repeatable cases for a harness comparison; `paved gardener cases` derives them.
   - path: .paved/generated/harness-evaluations/
     ownership: disposable
     required: false

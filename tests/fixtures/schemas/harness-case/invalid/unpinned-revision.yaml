@@ -1,0 +1,12 @@
+# expect-error: must match pattern
+apiVersion: paved/v1
+kind: HarnessCase
+id: case-aaaaaaaaaaaaaaaaaaaa
+proposal: proposal-bbbbbbbbbbbbbbbbbbbb
+problem: Failing check "project.test.unit" recurred in 2 distinct evidence items.
+repository_revision: main
+workflow: core.feature
+inputs:
+  - { id: request, value: Add a health check endpoint., source: human }
+expectation: { type: check, ref: project.test.unit }
+recorded_failure: { run: 2026-01-01-health, record: .paved/generated/evidence/example.yaml, item: unit-suite }

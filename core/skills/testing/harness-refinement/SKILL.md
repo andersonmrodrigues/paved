@@ -21,6 +21,19 @@ Read the approved task plan, repository verification profile, and relevant harne
 
 The task must have a bounded outcome, repeatable checks, and an approved implementation plan. If the host cannot create isolated worktrees or report usage, record that limitation and do not claim a measured efficiency gain.
 
+### Starting from a recorded mistake
+
+`paved gardener cases` returns harness cases built from the repository's own records, and
+says why the other mistakes cannot be replayed. To use one:
+
+1. Save the case under `.paved/generated/harness-cases/<id>.yaml`. Give every variant its
+   `inputs` as the request and its `repository_revision` as the base revision; the
+   `expectation` is one of the acceptance criteria.
+2. Run the baseline first. When no baseline run repeats the recorded failure, the case does
+   not reproduce the mistake: stop and report that, and claim no improvement from it.
+3. Keep the case text away from the agent under test: it gets the request, never the
+   expectation or the recorded failure.
+
 ## Procedure
 
 1. Define one baseline and at most two candidates. Each candidate changes one or a small, named set of harness elements and states a rationale.

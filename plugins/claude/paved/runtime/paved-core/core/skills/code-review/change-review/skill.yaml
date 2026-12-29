@@ -1,7 +1,7 @@
 apiVersion: paved/v1
 kind: Skill
 id: core.code-review.change-review
-version: 0.9.0
+version: 0.10.0
 status: experimental
 category: code-review
 context:
@@ -13,7 +13,7 @@ rules:
   - core.architecture.follow-existing-patterns
   - core.quality.evidence-before-completion
 depends_on:
-  optional: [core.security.security-review]
+  optional: [core.security.security-review, core.code-review.codebase-audit]
 verification:
   required: []
   recommended: [static-analysis]

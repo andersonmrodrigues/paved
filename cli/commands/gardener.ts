@@ -7,6 +7,9 @@ import type { CommandInvocation } from "../runtime.ts";
 import { runDecisionGate } from "../lib/decisions/gate.ts";
 import { correctionProvider, gardenerProvider } from "../lib/decisions/providers/gardener.ts";
 import { GardenerHandlers } from "../lib/decisions/handlers/gardener.ts";
+import { collectHarnessCases } from "../lib/gardener-cases.ts";
+import { collectCheckTimings } from "../lib/gardener-timings.ts";
+import type { SkippedEvidence } from "../lib/gardener.ts";
 import { correctionProposals, proposeCorrection, type CorrectionResult } from "../lib/gardener-corrections.ts";
 
 export interface ShortcutDebtEntry { path: string; line: number; limitation: string; revisit_when: string }
@@ -79,6 +82,29 @@ function correctionHandler(invocation: CommandInvocation): CommandResult {
   });
 }
 
+const skippedDiagnostics = (skipped: readonly SkippedEvidence[]) => skipped.map(({ record, problems }) => createDiagnostic({
+  severity: "warning", category: "findings", code: "PAVED_GARDENER_EVIDENCE_SKIPPED", component: "gardener",
+  message: record.startsWith(".paved/generated/runs/")
+    ? `Skipped ${record}: it is not a valid workflow run (${problems.join("; ")}). Its corrections are not counted.`
+    : `Skipped ${record}: it contradicts its recorded observations (${problems.join("; ")}). Regenerate or remove the record.`,
+}));
+
+/** The read-only `paved gardener <mode>` listings. */
+function listingHandler(mode: string, { paths }: CommandInvocation): CommandResult {
+  if (mode === "debt") {
+    return createResult({ command: "gardener", status: "success", data: {
+      mode: "shortcut-debt", entries: collectShortcutDebt(paths.sourceRoot), readOnly: true,
+    } });
+  }
+  const { skipped, ...data } = mode === "timings"
+    ? { mode: "check-timings", ...collectCheckTimings(paths.projectRoot, paths.coreRoot) }
+    : { mode: "harness-cases", ...collectHarnessCases(paths) };
+  return createResult({
+    command: "gardener", status: skipped.length > 0 ? "warning" : "success",
+    data: { ...data, readOnly: true }, diagnostics: skippedDiagnostics(skipped),
+  });
+}
+
 export function gardenerHandler(invocation: CommandInvocation): CommandResult {
   try {
     if (invocation.selectors[0] === "correction" && invocation.selectors.length === 1) return correctionHandler(invocation);
@@ -86,21 +112,15 @@ export function gardenerHandler(invocation: CommandInvocation): CommandResult {
       throw new GardenerInputError("--text and --evidence are supported only by paved gardener correction.");
     }
     if (invocation.selectors.length > 0) {
-      if (invocation.selectors.length !== 1 || invocation.selectors[0] !== "debt") {
-        throw new GardenerInputError("Use paved gardener [debt | correction --text <words> --evidence <ref>].");
+      const mode = invocation.selectors[0]!;
+      if (invocation.selectors.length !== 1 || !["debt", "timings", "cases"].includes(mode)) {
+        throw new GardenerInputError("Use paved gardener [debt | timings | cases | correction --text <words> --evidence <ref>].");
       }
-      return createResult({ command: "gardener", status: "success", data: {
-        mode: "shortcut-debt", entries: collectShortcutDebt(invocation.paths.sourceRoot), readOnly: true,
-      } });
+      return listingHandler(mode, invocation);
     }
     const result = analyzeGardener(invocation.paths);
     const count = result.proposals.filter((proposal) => proposal.status === "CANDIDATE").length;
-    const skippedDiagnostics = result.skipped.map(({ record, problems }) => createDiagnostic({
-      severity: "warning", category: "findings", code: "PAVED_GARDENER_EVIDENCE_SKIPPED", component: "gardener",
-      message: record.startsWith(".paved/generated/runs/")
-        ? `Skipped ${record}: it is not a valid workflow run (${problems.join("; ")}). Its corrections are not counted.`
-        : `Skipped ${record}: it contradicts its recorded observations (${problems.join("; ")}). Regenerate or remove the record.`,
-    }));
+    const skipped = skippedDiagnostics(result.skipped);
     const outcome = runDecisionGate({
       context: decisionContext(invocation),
       providers: [gardenerProvider, correctionProvider], handlers: new GardenerHandlers(),
@@ -112,11 +132,11 @@ export function gardenerHandler(invocation: CommandInvocation): CommandResult {
     const corrections = correctionProposals(invocation.paths.projectRoot, invocation.paths.coreRoot);
     const pending = count + corrections.length;
     return createResult({
-      command: "gardener", status: decisionDiagnostics.length > 0 ? "failed" : pending > 0 || skippedDiagnostics.length > 0 ? "warning" : "success",
+      command: "gardener", status: decisionDiagnostics.length > 0 ? "failed" : pending > 0 || skipped.length > 0 ? "warning" : "success",
       decisions: outcome.projections,
       data: { ...result, corrections, applied: outcome.applied.flatMap((decision) => decision.applied_changes ?? []),
         dryRun: invocation.flags.dryRun, approvalRequired: true },
-      diagnostics: [...decisionDiagnostics, ...skippedDiagnostics, ...(pending > 0 ? [createDiagnostic({
+      diagnostics: [...decisionDiagnostics, ...skipped, ...(pending > 0 ? [createDiagnostic({
         severity: "warning", category: "findings", code: "PAVED_GARDENER_PROPOSALS", component: "gardener",
         message: `${pending} improvement proposal(s) require human review${corrections.length > 0 ? `, ${corrections.length} of them stated corrections` : ""}.`,
       })] : [])],
