@@ -10,14 +10,14 @@ import { REVIEW_HANDLER } from "./workflows.js";
 export class GardenerInputError extends Error {
 }
 const hash = (value) => createHash("sha256").update(value).digest("hex");
-const id = (prefix, value) => `${prefix}-${hash(value).slice(0, 20)}`;
+export const id = (prefix, value) => `${prefix}-${hash(value).slice(0, 20)}`;
 const posix = (value) => value.split(sep).join("/");
-function files(dir, suffix) {
+export function files(dir, suffix) {
     if (!existsSync(dir))
         return [];
     return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith(suffix)).map((entry) => join(dir, entry.name)).sort();
 }
-function readValidated(path, coreRoot) {
+export function readValidated(path, coreRoot) {
     const raw = readFileSync(path, "utf8");
     let value;
     try {

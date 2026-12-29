@@ -88,6 +88,31 @@ A stated correction does not need two incidents: the person who states it has al
 agreed the correct behavior. Paved never reads the conversation; the agent passes the
 words it was given, and the Gardener copies only those.
 
+## Check timings
+
+`paved gardener timings` reads the same Evidence records and lists, per Check, the number
+of runs and failures, the median, longest and total duration, and the last run, with the
+most total time first. It counts only executions the Paved runner or CI recorded with a
+start and an end; an agent's own times, and checks that were blocked or skipped, are left
+out. An execution repeated in a second record counts once. The listing sets no threshold
+and proposes nothing: what is too slow, and what to do about it, is for the person and the
+`gardener` skill.
+
+## Harness cases
+
+`paved gardener cases` turns the mistakes behind current proposals into `HarnessCase`
+documents: the recorded run's inputs, the full commit it started from, and the check, rule
+or verification type that must hold this time. It uses the newest incident that can be
+replayed. A proposal that has none is listed under `not_replayable` with the reason: no
+workflow run records the request, the starting commit is gone, the check already failed
+before the change, or the records do not say what the work should have met (a rejected
+plan, for example). Rejected and superseded proposals are left out.
+
+A case contains the request text a person wrote, which the other Gardener outputs never
+copy; it stays local unless someone shares it. Uncommitted changes present when the run
+started are not part of the case. The [harness-refinement](harness-refinement.md) skill
+runs it: the command itself starts no agent. Both listings are read-only.
+
 ## Aggregation and diagnosis
 
 Grouping uses the consumer name and stable check, Rule, verification type, or generator identity. Two distinct evidence items are required for a candidate; repeated command runs against unchanged input return the same ids and ordering. A retained Evidence copy and its generated original count once. A single generator run cannot establish historical recurrence. Proposals contain the supporting observation and evidence references, a cautious root-cause statement, layer recommendation and rationale, expected effect, and explicit uncertainty. A failing check alone does not prove a structural root cause; the proposal asks reviewers to investigate that possibility.

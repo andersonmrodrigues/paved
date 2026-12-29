@@ -43,7 +43,7 @@ All Core skills are `experimental`.
 | `debugging` | `bug` | 0.1.0 | Short defect-repair playbook |
 | `discovery` | `investigate` | 0.1.0 | Read-only investigation routing |
 | `testing` | `verify` | 0.1.0 | Proof and verification gaps |
-| `code-review` | `review` | 0.1.0 | Review and specialist lens routing |
+| `code-review` | `review` | 0.1.1 | Review and specialist lens routing |
 | `code-review` | `ship` | 0.1.0 | Authorized delivery routing |
 | `gardener` | `reflect` | 0.1.0 | Durable lesson capture |
 | `product` | `task` | 0.1.0 | Handoff and mid-flow scope |
@@ -61,15 +61,16 @@ All Core skills are `experimental`.
 | | `app-verification` | 0.2.0 | Create or maintain a project-local user-facing verification skill |
 | | `e2e-testing` | 0.2.0 | Tests of critical user-visible flows using the project's verification guide |
 | | `regression-testing` | 0.2.1 | A test that fails before a fix and passes after |
-| | `harness-refinement` | 0.2.0 | Compare bounded alternative harness configurations using isolated runs and evidence |
+| | `harness-refinement` | 0.3.0 | Compare bounded alternative harness configurations using isolated runs and evidence |
 | `performance` | `profiling` | 0.3.0 | Measure, locate the bottleneck, change one thing |
 | | `backend-performance` | 0.1.2 | Server-side latency, data access, caching, concurrency |
 | | `frontend-performance` | 0.1.2 | Perceived load time, responsiveness, payload size |
 | `security` | `security-review` | 0.5.0 | Review a change for security impact |
 | | `threat-modeling` | 0.1.1 | Find threats in a design before it is built |
-| `code-review` | `change-review` | 0.7.0 | Review a finished change across all dimensions |
+| `code-review` | `change-review` | 0.10.0 | Review a finished change across all dimensions |
+| | `codebase-audit` | 0.1.0 | Report low-value code and tests already in the repository, without changing them |
 | | `change-delivery` | 0.1.0 | Open, triage and merge a reviewed change request while its evidence is fresh |
-| `gardener` | `gardener` | 0.4.0 | Turn recurring corrections into structural improvements |
+| `gardener` | `gardener` | 0.6.0 | Turn recurring corrections into structural improvements |
 | `decisions` | `decisions` | 0.2.0 | Relay Paved decisions without taking authorship from the user, and ask only what cannot be observed |
 | `product` | `task-specification` | 0.4.1 | Write new tracker items or fill in existing ones, grounded in the repository |
 | | `task-review` | 0.4.1 | Review an existing task or issue against the project's template and the repository |

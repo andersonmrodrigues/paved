@@ -48,18 +48,18 @@ export interface CoreImprovementCandidate {
 
 export class GardenerInputError extends Error {}
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-const id = (prefix: string, value: string) => `${prefix}-${hash(value).slice(0, 20)}`;
+export const id = (prefix: string, value: string) => `${prefix}-${hash(value).slice(0, 20)}`;
 const posix = (value: string) => value.split(sep).join("/");
 
 interface Incident { category: GardenerObservation["category"]; subject: string; pattern: string; state: KnowledgeState; at: string; record: string; item: string; revision?: string; sourceHash: string }
 interface ReviewRecord { proposal: string; status: Exclude<ProposalStatus, "DETECTED" | "CANDIDATE">; by: string; at: string; reason: string; evidence_sha256: string; superseded_by?: string }
 
-function files(dir: string, suffix: string): string[] {
+export function files(dir: string, suffix: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith(suffix)).map((entry) => join(dir, entry.name)).sort();
 }
 
-function readValidated(path: string, coreRoot: string): { raw: string; value: unknown } {
+export function readValidated(path: string, coreRoot: string): { raw: string; value: unknown } {
   const raw = readFileSync(path, "utf8");
   let value: unknown;
   try { value = parse(raw); } catch { throw new GardenerInputError("Invalid Gardener input YAML."); }

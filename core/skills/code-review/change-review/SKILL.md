@@ -56,7 +56,7 @@ Each pass goes through the dimensions below and notes candidates; stop at none.
    the layer where siblings put them.
 4. **Consistency**: naming, structure, error handling and logging match the siblings.
 5. **Maintainability**: no dead code, debug output or leftovers; no duplication a reader
-   would have to keep in sync; comments explain why, not what.
+   must keep in sync; no pattern from the `codebase-audit` catalog; comments explain why.
 6. **Tests**: they assert the claimed behavior, including the edge cases from step 2,
    and would fail if the behavior broke.
 7. **Security**: if the change touches input, access control, sensitive data,

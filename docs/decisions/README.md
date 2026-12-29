@@ -61,6 +61,7 @@ writing a new record that supersedes it, not by editing the old one.
 | [0054](0054-offer-paved-in-uninitialized-repositories.md) | Offer Paved in uninitialized repositories | Accepted |
 | [0055](0055-route-code-changes-through-execute.md) | Route code changes through execute from session start | Superseded by 0056 |
 | [0056](0056-ask-once-per-session-in-initialized-repositories.md) | Ask once per session in initialized repositories | Accepted |
+| [0057](0057-audit-timings-and-replayable-mistakes.md) | Codebase audit, check timings and replayable mistakes | Accepted |
 
 ## Format
 

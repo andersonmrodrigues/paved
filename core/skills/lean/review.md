@@ -6,6 +6,7 @@ the change and host capabilities. Verify findings with a test, command or specif
 code evidence; keep unproven concerns as notes. Fix proven issues and rerun checks.
 
 Details: [change review](../code-review/change-review/SKILL.md),
+[codebase audit](../code-review/codebase-audit/SKILL.md),
 [task review](../product/task-review/SKILL.md),
 [security](../security/security-review/SKILL.md),
 [threat modeling](../security/threat-modeling/SKILL.md),

@@ -36,7 +36,9 @@ but remain CLI subcommands for CI, the launcher and the runtime itself; `decisio
 `generate`, `agent` and `workbench` are unchanged. `workbench` serves a loopback-only,
 read-only dashboard over existing run records and volatile agent hook activity.
 `paved gardener debt` lists tracked `shortcut:` comments with their revisit condition;
-it is read-only and does not create or modify a ledger file. `paved gardener correction`
+it is read-only and does not create or modify a ledger file. `paved gardener timings` and
+`paved gardener cases` are read-only too: they list [how long checks took](gardener.md#check-timings)
+and [recorded mistakes that can be replayed](gardener.md#harness-cases). `paved gardener correction`
 drafts a project rule from a correction a person stated, for that person to adopt (see
 [Gardener](gardener.md#stated-corrections)).
 

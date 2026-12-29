@@ -60,13 +60,13 @@ describe("core skills", () => {
     assert.equal(new Set(names).size, names.length);
   });
 
-  it("expose 45 goal-and-trigger descriptions to Claude, preserving legacy skills", () => {
+  it("expose 46 goal-and-trigger descriptions to Claude, preserving legacy skills", () => {
     const catalog = [
       ...skills.map((skill) => ({ name: skill.name, description: skill.files.description })),
       ...AGENT_COMMANDS.map((command) => ({ name: command.name, description: command.description })),
     ];
-    assert.equal(catalog.length, 45);
-    assert.equal(new Set(catalog.map((entry) => entry.name)).size, 45);
+    assert.equal(catalog.length, 46);
+    assert.equal(new Set(catalog.map((entry) => entry.name)).size, 46);
     for (const { name, description } of catalog) {
       assert.ok(description.length > 0 && description.length <= 1024, `${name}: description length`);
       assert.match(description, /\buse when\b/i, `${name}: name the activation condition with “Use when …”`);
@@ -132,6 +132,20 @@ describe("core skills", () => {
     }
     assert.match(catalog, /not a\s+claim that UX has one complete or universally agreed list/i);
     assert.match(catalog, /A checklist or a passing automated accessibility scan is not a usability test/i);
+  });
+
+  it("audits existing code without changing it and refutes each candidate", () => {
+    const audit = skills.find((skill) => skill.name === "codebase-audit")?.files;
+    assert.ok(audit);
+    assert.match(audit.body, /never edits, deletes or stages/);
+    assert.match(audit.body, /Try to prove each candidate is needed[\s\S]*isolated second agent/);
+    assert.match(audit.body, /Confirm nothing changed/);
+    const catalog = audit.supporting["references/low-value-code.md"];
+    assert.ok(catalog);
+    assert.match(catalog, /Cannot fail/);
+    assert.match(catalog, /dynamic loading/);
+    const review = skills.find((skill) => skill.name === "change-review")?.files;
+    assert.match(review?.body ?? "", /`codebase-audit` catalog/);
   });
 
   it("grounds visual direction, interface copy, and self-critique in product context", () => {

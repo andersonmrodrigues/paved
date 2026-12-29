@@ -49,6 +49,7 @@ const KIND_TO_SCHEMA: Readonly<Record<string, string>> = {
   WorkflowRun: "urn:paved:schema:workflow-run:v1",
   DelegationPlan: "urn:paved:schema:delegation-plan:v1",
   DelegationResult: "urn:paved:schema:delegation-result:v1",
+  HarnessCase: "urn:paved:schema:harness-case:v1",
   HarnessEvaluation: "urn:paved:schema:harness-evaluation:v1",
   Check: "urn:paved:schema:check:v1",
   Decision: "urn:paved:schema:decision:v1",
