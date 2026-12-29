@@ -101,6 +101,7 @@ export function directoryIntegrity(files: ReadonlyMap<string, Buffer>): string {
  * Runtime package files that serve Core maintenance or the source repository, never
  * consumer execution: maintainer catalogs, templates whose instances live only in the
  * Core repository (adapters, generators, the capability registry, workflow fragments),
+ * the CLI's command notes (`--help` and the skills cover them for consumers),
  * and the repository's own landing page, release notes and disclosure policy. Claude
  * has a 512-file ceiling, so the runtime ships only what a consumer runs or reads.
  * Both hosts drop the same set before the runtime integrity is computed.
@@ -112,6 +113,8 @@ export const MAINTAINER_ONLY_FILES: readonly string[] = [
   "adapters/infrastructure/README.md", "adapters/languages/README.md", "integrations/README.md",
   "core/templates/adapter.yaml", "core/templates/generator.yaml", "core/templates/capability-registry.yaml",
   "core/templates/workflow-fragment.md", "core/templates/workflow-fragment.yaml",
+  "cli/README.md",
+  ...["context", "doctor", "generate", "init", "review", "status", "task", "tool", "update", "verify"].map((command) => `cli/commands/${command}/README.md`),
   "README.md", "CHANGELOG.md", "SECURITY.md",
 ];
 
